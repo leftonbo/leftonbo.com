@@ -77,10 +77,7 @@ export function WorkIndex({ works }: WorkIndexProps) {
     <section className="work-index" id="work-index" aria-labelledby="work-index-title">
       <div className="container">
         <div className="work-index__heading">
-          <div>
-            <p className="section-kicker">Index</p>
-            <h2 id="work-index-title">掲載している制作</h2>
-          </div>
+          <h2 id="work-index-title">掲載している制作</h2>
           <p className="work-index__count" aria-live="polite" aria-atomic="true">
             <strong>{filteredWorks.length}</strong>
             <span>件を表示</span>

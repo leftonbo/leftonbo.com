@@ -19,7 +19,55 @@ describe('WorkDetailPage', () => {
     expect(
       document.querySelectorAll(`.work-gallery img[src="${work.heroMedia?.url}"]`),
     ).toHaveLength(0)
-    expect(screen.getAllByText(work.media[0]?.alt ?? '')).not.toHaveLength(0)
+    const gallery = screen.getByRole('region', { name: '作品画像' })
+    expect(gallery.querySelector('figcaption')).toBeNull()
+    for (const media of work.media) {
+      expect(within(gallery).getByRole('img', { name: media.alt })).toHaveAttribute(
+        'src',
+        media.url,
+      )
+      expect(within(gallery).queryByText(media.alt)).not.toBeInTheDocument()
+    }
+  })
+
+  it('旧サイトで説明のある画像だけにキャプションを付け、連番は表示しない', () => {
+    render(<WorkDetailPage work={getWork('infiroad')} works={works} />)
+
+    const gallery = screen.getByRole('region', { name: '作品画像' })
+    const figures = within(gallery).getAllByRole('figure')
+    expect(figures).toHaveLength(3)
+    expect(figures[0]).toHaveTextContent('強力な効果をもつレリック')
+    expect(figures[1]).toHaveTextContent(/^$/)
+    expect(figures[2]).toHaveTextContent('キミは無限に続く道をどこまで進むことができるかな？')
+    expect(gallery).not.toHaveTextContent(/IMAGE \d+/)
+  })
+
+  it('キャプションがなくても画像のクレジットを残す', () => {
+    const work = getWork('light-trail')
+    const media = work.media.slice(0, 1).map((image) => ({ ...image, credit: '撮影者' }))
+    render(<WorkDetailPage work={{ ...work, media }} works={works} />)
+
+    expect(screen.getByRole('figure')).toHaveTextContent(/^撮影者$/)
+  })
+
+  it.each(['ghost-bites-you', 'ghost-licks-you', 'fluffy-wants-gem'])(
+    '%s の公開先に無効な公開終了ボタンを表示する',
+    (id) => {
+      render(<WorkDetailPage work={getWork(id)} works={works} />)
+
+      const button = screen.getByRole('button', { name: '公開終了' })
+      expect(button).toBeDisabled()
+      expect(button).not.toHaveAttribute('href')
+      expect(button.closest('.work-detail__actions')).not.toBeNull()
+      expect(screen.getByText(/現在は公開を終了している/)).toBeInTheDocument()
+    },
+  )
+
+  it('アーカイブ済みでも配布先があればリンクを残す', () => {
+    render(<WorkDetailPage work={getWork('ball-maze')} works={works} />)
+
+    expect(screen.getByRole('link', { name: '作品をダウンロード' })).toBeInTheDocument()
+    expect(screen.queryByText('公開終了')).not.toBeInTheDocument()
   })
 
   it('shows the default work mark when a work has no images', () => {

@@ -81,12 +81,9 @@ export function HomePage({
       <section className="section-shell section-shell--surface" aria-labelledby="entrance-title">
         <div className="container">
           <div className="section-heading-row">
-            <div>
-              <p className="section-kicker">MAIN WORKS</p>
-              <h2 className="section-title" id="entrance-title">
-                代表作
-              </h2>
-            </div>
+            <h2 className="section-title" id="entrance-title">
+              代表作
+            </h2>
             <Button
               role="link"
               variant="primary"
@@ -110,12 +107,9 @@ export function HomePage({
       <section className="section-shell" aria-labelledby="activity-title">
         <div className="container">
           <div className="section-heading-row section-heading-row--compact">
-            <div>
-              <p className="section-kicker">WHAT I MAKE</p>
-              <h2 className="section-title" id="activity-title">
-                つくっているもの
-              </h2>
-            </div>
+            <h2 className="section-title" id="activity-title">
+              つくっているもの
+            </h2>
           </div>
           <ul className="activity-card-grid">
             {homeContent.activities.map((presentation) => {
@@ -137,9 +131,6 @@ export function HomePage({
                     ),
                   )
                 : undefined
-              const destinationLabel = isWorksDestination
-                ? `${presentation.workSlugs.length}作品を見る`
-                : presentation.destinationLabel
               const cardContent = (
                 <>
                   <ActivityVisual
@@ -148,7 +139,7 @@ export function HomePage({
                   />
                   <span className="activity-card__copy">
                     <strong>{presentation.label}</strong>
-                    <span>{destinationLabel}</span>
+                    {!isWorksDestination && <span>{presentation.destinationLabel}</span>}
                   </span>
                 </>
               )
@@ -178,12 +169,9 @@ export function HomePage({
       <section className="section-shell section-shell--surface" aria-labelledby="links-title">
         <div className="container links-preview-home">
           <div className="section-heading-row section-heading-row--compact">
-            <div>
-              <p className="section-kicker">OFFICIAL LINKS</p>
-              <h2 className="section-title" id="links-title">
-                公式リンク
-              </h2>
-            </div>
+            <h2 className="section-title" id="links-title">
+              公式リンク
+            </h2>
             <a className="text-link-arrow" href="/profile/#official-links">
               すべて見る
               <UiIcon name="arrow-right" width="16" height="16" />

@@ -5,10 +5,6 @@
   align-items: center;
 }
 
-.profile-grid > div > p {
-  color: var(--color-ink-muted);
-}
-
 .profile-introduction p {
   margin: 0;
   color: var(--color-ink-muted);

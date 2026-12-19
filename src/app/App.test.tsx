@@ -27,12 +27,10 @@ describe('App routes', () => {
     expect(screen.getByText('放浪するゲームクリエイター')).toBeInTheDocument()
     expect(screen.getByText('ゲームづくりを中心に、活動をまとめています。')).toBeInTheDocument()
     expect(screen.getByText('VRChatワールド、3Dモデル、Webなど。')).toBeInTheDocument()
-    expect(screen.getByText('MAIN WORKS')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '代表作' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '掲載作品をすべて見る' })).toHaveClass(
       'section-heading-row__action',
     )
-    expect(screen.getByText('WHAT I MAKE')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'つくっているもの' })).toBeInTheDocument()
     expect(screen.queryByText('Official portal & portfolio')).not.toBeInTheDocument()
     expect(
@@ -44,6 +42,18 @@ describe('App routes', () => {
     for (const card of container.querySelectorAll('.work-card')) {
       expect(within(card as HTMLElement).getAllByRole('link')).toHaveLength(1)
     }
+  })
+
+  it.each([
+    ['/', /^(MAIN WORKS|WHAT I MAKE|OFFICIAL LINKS)$/],
+    ['/works/', /^(Works|Index)$/],
+    ['/profile/', /^(Profile|About|History|Practice|Activity areas|Official destinations)$/],
+    ['/works/light-trail/', /^(Details|Introduction|Visual archive)$/],
+    ['/works/biter-spectre/', /^Video$/],
+    ['/works/vket-2025-summer/', /^Event post$/],
+  ] as const)('%s で見出しに英語の装飾文を添えない', (pathname, label) => {
+    render(<App pathname={pathname} />)
+    expect(screen.queryAllByText(label)).toHaveLength(0)
   })
 
   it('pauses and resumes the decorative wisp parade', async () => {

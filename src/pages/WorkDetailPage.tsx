@@ -62,6 +62,11 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
             <h1>{work.title}</h1>
             <p>{work.summary}</p>
             <div className="work-detail__actions">
+              {work.status === 'archived' && work.links.length === 0 && (
+                <Button type="button" variant="primary" className="action-link" disabled>
+                  公開終了
+                </Button>
+              )}
               {primaryLink ? (
                 <div className="work-detail__primary-action">
                   {primaryLink.disabled ? (
@@ -122,7 +127,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
 
         <div className="work-detail__content">
           <section aria-labelledby="work-facts-title">
-            <p className="section-kicker">Details</p>
             <h2 id="work-facts-title">作品情報</h2>
             <dl className="fact-list">
               <div>
@@ -210,7 +214,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
             </dl>
           </section>
           <section className="work-detail__introduction" aria-labelledby="work-introduction-title">
-            <p className="section-kicker">Introduction</p>
             <h2 id="work-introduction-title">作品紹介</h2>
             {work.introduction.map((paragraph, index) => (
               <p key={`${work.id}-introduction-${index}`}>{paragraph}</p>
@@ -218,7 +221,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
           </section>
           {videoSource ? (
             <section aria-labelledby="work-video-title">
-              <p className="section-kicker">Video</p>
               <h2 id="work-video-title">紹介動画</h2>
               <Button
                 role="link"
@@ -240,7 +242,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
 
         {eventPostSource ? (
           <section className="work-event-post" aria-labelledby="work-event-post-title">
-            <p className="section-kicker">Event post</p>
             <h2 id="work-event-post-title">開催時のX投稿</h2>
             <XPostEmbed url={eventPostSource.url} />
           </section>
@@ -249,10 +250,7 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
         {work.media.length > 0 ? (
           <section className="work-gallery" aria-labelledby="work-gallery-title">
             <div className="work-gallery__heading">
-              <div>
-                <p className="section-kicker">Visual archive</p>
-                <h2 id="work-gallery-title">作品画像</h2>
-              </div>
+              <h2 id="work-gallery-title">作品画像</h2>
               <p>{work.media.length}点</p>
             </div>
             <ul>
@@ -267,17 +265,14 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
                       loading="lazy"
                       decoding="async"
                     />
-                    <figcaption>
-                      <div>
-                        <span className="work-gallery__index">
-                          IMAGE {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <p>{media.caption ?? media.alt}</p>
-                      </div>
-                      {media.credit ? (
-                        <span className="work-gallery__credit">{media.credit}</span>
-                      ) : null}
-                    </figcaption>
+                    {(media.caption || media.credit) && (
+                      <figcaption>
+                        {media.caption && <p>{media.caption}</p>}
+                        {media.credit && (
+                          <span className="work-gallery__credit">{media.credit}</span>
+                        )}
+                      </figcaption>
+                    )}
                   </figure>
                 </li>
               ))}

@@ -12,7 +12,7 @@ interface ProfilePageProps {
 export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePageProps) {
   return (
     <>
-      <PageIntro kicker="Profile" title={`${profile.name}について`} description={profile.tagline} />
+      <PageIntro title={`${profile.name}について`} description={profile.tagline} />
       <section className="section-shell profile-overview" aria-labelledby="about-title">
         <div className="container profile-grid">
           <div className="profile-portrait">
@@ -26,7 +26,6 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
             />
           </div>
           <div className="profile-about">
-            <p className="section-kicker">About</p>
             <h2 id="about-title">つくっている人</h2>
             <div className="profile-introduction">
               {profile.introduction.map((paragraph) => (
@@ -47,12 +46,9 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
       >
         <div className="container">
           <div className="section-split-heading">
-            <div>
-              <p className="section-kicker">History</p>
-              <h2 className="section-title" id="profile-history-title">
-                活動の歩み
-              </h2>
-            </div>
+            <h2 className="section-title" id="profile-history-title">
+              活動の歩み
+            </h2>
             <p className="section-lead">
               Tonyu
               Systemで始めたゲーム制作から、Unity、VRChatワールド制作へと活動の場所を広げてきました。
@@ -74,7 +70,6 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
 
       <section className="section-shell" aria-labelledby="profile-practice-title">
         <div className="container">
-          <p className="section-kicker">Practice</p>
           <h2 className="section-title" id="profile-practice-title">
             制作環境
           </h2>
@@ -99,7 +94,6 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
         aria-labelledby="profile-activity-title"
       >
         <div className="container">
-          <p className="section-kicker">Activity areas</p>
           <h2 className="section-title" id="profile-activity-title">
             制作しているもの
           </h2>
@@ -120,12 +114,9 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
       <section className="section-shell" id="official-links" aria-labelledby="profile-links-title">
         <div className="container">
           <div className="section-split-heading">
-            <div>
-              <p className="section-kicker">Official destinations</p>
-              <h2 className="section-title" id="profile-links-title">
-                公式の行き先
-              </h2>
-            </div>
+            <h2 className="section-title" id="profile-links-title">
+              公式の行き先
+            </h2>
             <p className="section-lead">
               作品を見る、最新の活動を追う、連絡するなど、目的ごとに公開先をまとめています。
             </p>
