@@ -25,13 +25,13 @@ export default {
     {
       kind: 'image',
       url: '/images/works/block-break/gallery-02.webp',
-      alt: 'Block Breakのスクリーンショット 2',
+      alt: '色とりどりのブロックの間を黄色い光が斜めに走る場面',
       credit: null,
     },
     {
       kind: 'image',
       url: '/images/works/block-break/gallery-03.webp',
-      alt: 'Block Breakのスクリーンショット 3',
+      alt: '横一列に並んだブロックの隙間を複数の水色の球が跳ねる場面',
       credit: null,
     },
   ],

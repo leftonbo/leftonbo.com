@@ -25,13 +25,13 @@ export default {
     {
       kind: 'image',
       url: '/images/works/elem-shot/gallery-02.webp',
-      alt: 'ElemShotのスクリーンショット 2',
+      alt: '赤い弾が飛び交う中、自機が画面を横切る太いビームを放つ',
       credit: null,
     },
     {
       kind: 'image',
       url: '/images/works/elem-shot/gallery-03.webp',
-      alt: 'ElemShotのスクリーンショット 3',
+      alt: '自機から扇状に広がるオレンジ色の弾が赤い敵に当たる場面',
       credit: null,
     },
   ],
