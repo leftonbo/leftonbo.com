@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import { Trehot } from '../components/Trehot'
 import { WispGame } from '../components/WispGame'
@@ -29,6 +30,13 @@ export function HomePage({
   externalLinks,
   homeContent,
 }: HomePageProps) {
+  useEffect(() => {
+    // クライアント描画時はブラウザのアンカー移動より後にゲームがDOMに加わる。
+    if (window.location.hash === '#wisp' && window.scrollY === 0) {
+      document.getElementById('wisp')?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
+
   const entranceWorks = works
     .filter((work) => work.featuredOrder !== null)
     .sort((left, right) => (left.featuredOrder ?? 0) - (right.featuredOrder ?? 0))
