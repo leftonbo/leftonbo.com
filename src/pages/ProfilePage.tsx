@@ -55,7 +55,13 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
               <li key={`${entry.period}-${entry.title}`}>
                 <span className="profile-timeline__period">{entry.period}</span>
                 <div>
-                  <h3>{entry.title}</h3>
+                  <h3>
+                    {entry.workSlug ? (
+                      <a href={`/works/${entry.workSlug}/`}>{entry.title} →</a>
+                    ) : (
+                      entry.title
+                    )}
+                  </h3>
                   <p>{entry.description}</p>
                 </div>
               </li>
@@ -69,19 +75,15 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
           <h2 className="section-title" id="profile-practice-title">
             制作環境
           </h2>
-          <div className="profile-practice">
-            <section aria-labelledby="profile-tools-title">
-              <h3 id="profile-tools-title">使っているもの</h3>
-              <dl className="profile-facts">
-                {profile.tools.map((group) => (
-                  <div key={group.label}>
-                    <dt>{group.label}</dt>
-                    <dd>{group.items.join('、')}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          </div>
+
+          <dl className="profile-facts">
+            {profile.tools.map((group) => (
+              <div key={group.label}>
+                <dt>{group.label}</dt>
+                <dd>{group.items.join('、')}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -96,11 +98,14 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
           <ul className="profile-areas">
             {activityAreas.map((area) => (
               <li key={area.id}>
-                <h3>{area.label}</h3>
+                <h3>
+                  {area.url ? (
+                    <ExternalLink href={area.url}>{area.label}</ExternalLink>
+                  ) : (
+                    area.label
+                  )}
+                </h3>
                 <p>{area.description}</p>
-                {area.url ? (
-                  <ExternalLink href={area.url}>{area.label}の公開先</ExternalLink>
-                ) : null}
               </li>
             ))}
           </ul>
@@ -111,11 +116,8 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
         <div className="container">
           <div className="section-split-heading">
             <h2 className="section-title" id="profile-links-title">
-              公式の行き先
+              リンクと連絡先
             </h2>
-            <p className="section-lead">
-              作品を見る、最新の活動を追う、連絡するなど、目的ごとに公開先をまとめています。
-            </p>
           </div>
           <OfficialLinkGroups links={externalLinks} />
         </div>

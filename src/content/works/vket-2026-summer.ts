@@ -1,14 +1,22 @@
 import { CONTENT_VERIFIED_AT } from '../types'
 import type { Work } from '../types'
 
+const worldUrl = 'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info'
+
 export default {
   id: 'vket-2026-summer',
   slug: 'vket-2026-summer',
   title: 'Virtual Market 2026 Summer 出展',
-  summary: '短編インクリメンタルゲームの進行に合わせ、4つの作品を紹介したVket出展。',
+  summary: 'ヒートガンでウィスプを温めると、4つの作品に出会えるブース。',
   introduction: [
-    '展示ワールド「VOLTAGER - EX-Volcano」に出展し、「TonboBattlefield」シリーズ、「いただき！お菓子パーティ」（いた菓子）、「がぶがぶスペクター」、「クソでっけぇプッシャーゲーム」を紹介した。',
-    'Antimatter Dimensions風の短編インクリメンタルゲームを遊べる構成とし、進行に合わせて各作品を案内した。ブースの雰囲気も過去のVketから大きく変えている。',
+    'ウィスプから集めた火で、石炭、マシュマロ、おばけ、メダルを強化。メダルがおばけを増やし、おばけがマシュマロを増やす。連鎖するほど、火のたまる勢いも増していく。',
+    'Antimatter Dimensionsを参考にした短編インクリメンタルゲーム。各アイテムを初めて強化したときに、対応する作品をひとつずつ紹介した。',
+  ],
+  relatedSlugs: [
+    'tonbo-battlefield-the-two-bases',
+    'itagashi-board-game-world',
+    'biter-spectre',
+    'massive-medal-pusher',
   ],
   category: 'vket',
   status: 'confirmed-record',
@@ -18,7 +26,7 @@ export default {
   vketExhibition: {
     world: {
       name: 'VOLTAGER - EX-Volcano',
-      url: 'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info',
+      url: worldUrl,
     },
   },
   heroMedia: {
@@ -29,13 +37,7 @@ export default {
   },
   media: [],
   featuredOrder: null,
-  links: [
-    {
-      label: 'Vket出展者ページを見る',
-      url: 'https://vket.com/2026Summer/exhibitor/1779',
-      tags: ['primary'],
-    },
-  ],
+  links: [{ label: 'VRChatで展示ワールドを開く', url: worldUrl, tags: ['primary'] }],
   sources: [
     {
       label: 'Vket 2026 Summer 出展者ページ',

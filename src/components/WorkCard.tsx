@@ -5,9 +5,10 @@ import { WorkMark } from './WorkMark'
 
 interface WorkCardProps {
   work: Work
+  heading?: 'h2' | 'h3'
 }
 
-export function WorkCard({ work }: WorkCardProps) {
+export function WorkCard({ work, heading: Heading = 'h3' }: WorkCardProps) {
   const preview = work.heroMedia
   const detailHref = `/works/${work.slug}/`
 
@@ -34,7 +35,20 @@ export function WorkCard({ work }: WorkCardProps) {
             {work.period ? <li>{work.period}</li> : null}
             {work.role !== 'pending-confirmation' ? <li>{roleLabels[work.role]}</li> : null}
           </ul>
-          <h3>{work.title}</h3>
+          <Heading>
+            {work.title
+              .split(/([ァ-ヺー]{4,})/u)
+              .filter(Boolean)
+              .map((part, index, parts) =>
+                parts.length === 1 ? (
+                  part
+                ) : (
+                  <span key={index} className="work-card__word">
+                    {part}
+                  </span>
+                ),
+              )}
+          </Heading>
           <p>{work.summary}</p>
         </Card.Body>
       </a>

@@ -11,6 +11,7 @@ export default {
     '「Ghost Licks You」と「Ghost Bites You」をもとに作り直した脱出ゲーム。ぺろぺろおばけとがぶがぶスペクターが、今度は同じマップで追いかけてくる。',
     '洞窟や墓地を抜けた先には、大広間や厨房、本棚が迷路になった図書館がある。探索が進むと、眠っていたおばけが次々と目を覚ます。',
   ],
+  relatedSlugs: ['ghost-licks-you', 'ghost-bites-you'],
   category: 'vrchat-world',
   status: 'recent-public-record',
   role: 'self-produced',

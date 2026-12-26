@@ -10,6 +10,16 @@ function getWork(id: string) {
 }
 
 describe('WorkDetailPage', () => {
+  it('リメイクの紹介から、もとになった二作品へ移動できる', () => {
+    render(<WorkDetailPage work={getWork('obake-grabs-you')} works={works} />)
+    const links = within(screen.getByRole('list', { name: '関連作品' }))
+    for (const slug of ['ghost-licks-you', 'ghost-bites-you']) {
+      expect(links.getByRole('link', { name: new RegExp(getWork(slug).title) })).toHaveAttribute(
+        'href',
+        '/works/' + slug + '/',
+      )
+    }
+  })
   it('uses the dedicated hero image without repeating it in the gallery', () => {
     const work = getWork('light-trail')
     render(<WorkDetailPage work={work} works={works} />)
@@ -192,6 +202,10 @@ describe('WorkDetailPage', () => {
 
   it('夏の出展からEX-Volcanoの公開ワールドへ案内する', () => {
     render(<WorkDetailPage work={getWork('vket-2026-summer')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatで展示ワールドを開く' })).toHaveAttribute(
+      'href',
+      getWork('vket-2026-summer').vketExhibition?.world.url,
+    )
     expect(screen.getByRole('link', { name: /VOLTAGER - EX-Volcano/ })).toHaveAttribute(
       'href',
       'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info',

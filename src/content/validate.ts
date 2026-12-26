@@ -23,6 +23,14 @@ export function collectContentValidationIssues(
 ): ContentValidationIssue[] {
   const issues: ContentValidationIssue[] = []
   validateProfile(issues, content.profile)
+  content.profile.history.forEach(({ workSlug }, i) => {
+    if (workSlug !== undefined && !content.works.some((work) => work.slug === workSlug)) {
+      issues.push({
+        path: `profile.history[${i}].workSlug`,
+        message: `参照先の作品が見つかりません: ${workSlug}`,
+      })
+    }
+  })
   validateExternalLinks(issues, content.links)
   validateActivityAreas(issues, content.activityAreas)
   validateWorks(issues, content.works)

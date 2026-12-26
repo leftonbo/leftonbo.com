@@ -83,6 +83,18 @@ export function validateHomeContent(
     'home.activities.areaId',
     home.activities.map((activity) => activity.areaId),
   )
+  addDuplicateIssues(
+    issues,
+    'home.highlights.slug',
+    home.highlights.map((item) => item.slug),
+  )
+  home.highlights.forEach(({ slug, label, detail }, i) => {
+    const path = `home.highlights[${i}]`
+    addRequiredTextIssue(issues, path + '.label', label)
+    addRequiredTextIssue(issues, path + '.detail', detail)
+    if (!workBySlug.has(slug))
+      issues.push({ path: path + '.slug', message: `参照先の作品が見つかりません: ${slug}` })
+  })
   home.activities.forEach((activity, index) => {
     const path = `home.activities[${index}]`
     addEnumIssue(issues, `${path}.kind`, activity.kind, homeActivityKinds)

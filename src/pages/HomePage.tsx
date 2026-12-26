@@ -71,7 +71,7 @@ export function HomePage({
               代表作
             </h2>
             <a className="text-link-arrow section-heading-row__action" href="/works/">
-              掲載作品をすべて見る
+              作品をすべて見る
               <UiIcon name="arrow-right" width="16" height="16" />
             </a>
           </div>
@@ -85,68 +85,96 @@ export function HomePage({
         </div>
       </section>
 
-      <section className="section-shell" aria-labelledby="activity-title">
-        <div className="container">
-          <div className="section-heading-row section-heading-row--compact">
-            <h2 className="section-title" id="activity-title">
-              つくっているもの
+      <div className="section-shell">
+        <div className="container home-directory">
+          <section aria-labelledby="highlights-title">
+            <h2 className="section-title" id="highlights-title">
+              2026年の出展と新作
             </h2>
-          </div>
-          <ul className="activity-card-grid">
-            {homeContent.activities.map((presentation) => {
-              const area = getRequiredItem(
-                activityAreaById,
-                presentation.areaId,
-                `home.activities.${presentation.areaId}`,
-              )
-              const isWorksDestination = presentation.kind === 'works'
-              const href = isWorksDestination
-                ? `/works/?category=${presentation.category}#work-index`
-                : getRequiredUrl(area.url, `activityAreas.${area.id}.url`)
-              const previewWorks = isWorksDestination
-                ? presentation.workSlugs.map((slug) =>
-                    getRequiredItem(
-                      workBySlug,
-                      slug,
-                      `home.activities.${presentation.areaId}.${slug}`,
-                    ),
-                  )
-                : undefined
-              const cardContent = (
-                <>
-                  <ActivityVisual
-                    image={isWorksDestination ? undefined : presentation.image}
-                    works={previewWorks}
-                  />
-                  <span className="activity-card__copy">
-                    <strong>{presentation.label}</strong>
-                    {!isWorksDestination && <span>{presentation.destinationLabel}</span>}
-                  </span>
-                </>
-              )
+            <ul className="home-highlights">
+              {homeContent.highlights.map(({ slug, label, detail }) => {
+                const work = getRequiredItem(workBySlug, slug, 'home.highlights.' + slug)
+                return (
+                  <li key={slug}>
+                    <a href={`/works/${slug}/`}>
+                      {work.heroMedia && (
+                        <img
+                          loading="lazy"
+                          src={work.heroMedia.url}
+                          alt=""
+                          width="320"
+                          height="180"
+                        />
+                      )}
+                      <strong>{label}</strong>
+                      <span>{detail}</span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+          <section aria-labelledby="activity-title">
+            <div className="section-heading-row section-heading-row--compact">
+              <h2 className="section-title" id="activity-title">
+                つくっているもの
+              </h2>
+            </div>
+            <ul className="activity-card-grid">
+              {homeContent.activities.map((presentation) => {
+                const area = getRequiredItem(
+                  activityAreaById,
+                  presentation.areaId,
+                  `home.activities.${presentation.areaId}`,
+                )
+                const isWorksDestination = presentation.kind === 'works'
+                const href = isWorksDestination
+                  ? `/works/?category=${presentation.category}#work-index`
+                  : getRequiredUrl(area.url, `activityAreas.${area.id}.url`)
+                const previewWorks = isWorksDestination
+                  ? presentation.workSlugs.map((slug) =>
+                      getRequiredItem(
+                        workBySlug,
+                        slug,
+                        `home.activities.${presentation.areaId}.${slug}`,
+                      ),
+                    )
+                  : undefined
+                const cardContent = (
+                  <>
+                    <ActivityVisual
+                      image={isWorksDestination ? undefined : presentation.image}
+                      works={previewWorks}
+                    />
+                    <span className="activity-card__copy">
+                      <strong>{presentation.label}</strong>
+                      {!isWorksDestination && <span>{presentation.destinationLabel}</span>}
+                    </span>
+                  </>
+                )
 
-              return (
-                <li
-                  key={presentation.areaId}
-                  data-size={previewWorks?.length === 3 ? 'wide' : 'standard'}
-                >
-                  {isWorksDestination ? (
-                    <Card as="a" className="activity-card" href={href}>
-                      {cardContent}
-                      <UiIcon name="arrow-right" width="18" height="18" />
-                    </Card>
-                  ) : (
-                    <Card as={ExternalLink} className="activity-card" href={href}>
-                      {cardContent}
-                    </Card>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                return (
+                  <li key={presentation.areaId}>
+                    {isWorksDestination ? (
+                      <Card as="a" className="activity-card" href={href}>
+                        {cardContent}
+                        <UiIcon name="arrow-right" width="18" height="18" />
+                      </Card>
+                    ) : (
+                      <Card as={ExternalLink} className="activity-card" href={href}>
+                        {cardContent}
+                      </Card>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <a className="text-link-arrow" href="/works/?category=vket#work-index">
+              これまでのVket出展 <UiIcon name="arrow-right" width="16" height="16" />
+            </a>
+          </section>
         </div>
-      </section>
-
+      </div>
       <section className="section-shell section-shell--surface" aria-labelledby="links-title">
         <div className="container links-preview-home">
           <div className="section-heading-row section-heading-row--compact">

@@ -11,6 +11,7 @@ export default {
   introduction: [
     'いじげん動物園ズーカディアの「くらい広場」、ぽかぽか草原の06番。赤い看板の下に、がぶがぶスペクターと向かい合って操作できるパネルを置いた。',
   ],
+  relatedSlugs: ['obake-grabs-you', 'biter-spectre'],
   category: 'vket',
   status: 'confirmed-record',
   role: 'exhibitor',

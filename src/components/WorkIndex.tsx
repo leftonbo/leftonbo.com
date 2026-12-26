@@ -77,7 +77,7 @@ export function WorkIndex({ works }: WorkIndexProps) {
     <section className="work-index" id="work-index" aria-labelledby="work-index-title">
       <div className="container">
         <div className="work-index__heading">
-          <h2 id="work-index-title">掲載している制作</h2>
+          <h1 id="work-index-title">作品一覧</h1>
           <p className="work-index__count" aria-live="polite" aria-atomic="true">
             <strong>{filteredWorks.length}</strong>
             <span>件を表示</span>
@@ -119,8 +119,7 @@ export function WorkIndex({ works }: WorkIndexProps) {
             <>
               <section className="work-results__group" aria-labelledby="representative-works-title">
                 <div className="work-results__heading">
-                  <h3 id="representative-works-title">代表作</h3>
-                  <p>まず見てほしい作品</p>
+                  <h2 id="representative-works-title">代表作</h2>
                 </div>
                 <ul className="work-card-grid work-card-grid--featured" aria-label="代表作一覧">
                   {representativeWorks.map((work) => (
@@ -135,8 +134,7 @@ export function WorkIndex({ works }: WorkIndexProps) {
                 aria-labelledby="archive-works-title"
               >
                 <div className="work-results__heading">
-                  <h3 id="archive-works-title">アーカイブ</h3>
-                  <p>これまでの制作記録</p>
+                  <h2 id="archive-works-title">アーカイブ</h2>
                 </div>
                 <ul className="work-card-grid" aria-label="アーカイブ一覧">
                   {archiveWorks.map((work) => (
@@ -151,7 +149,7 @@ export function WorkIndex({ works }: WorkIndexProps) {
             <ul className="work-card-grid work-results__standard" aria-label="制作一覧">
               {sortedWorks.map((work) => (
                 <li key={work.id}>
-                  <WorkCard work={work} />
+                  <WorkCard heading="h2" work={work} />
                 </li>
               ))}
             </ul>

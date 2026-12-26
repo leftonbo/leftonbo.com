@@ -20,8 +20,9 @@ export const siteProfile = {
     },
     {
       period: '2015年ごろ',
-      title: 'Unityでの制作へ',
-      description: 'Unityで、勇者が無限回廊を進むクリッカーゲーム「Infiroad」を制作。',
+      title: 'Unityで「Infiroad」を制作',
+      workSlug: 'infiroad',
+      description: '勇者と仲間が無限回廊を進むクリッカーゲーム。',
     },
     {
       period: '2019年',
@@ -36,6 +37,7 @@ export const siteProfile = {
     {
       period: '2026年',
       title: '「でかプ」が新宿へ',
+      workSlug: 'vket-real-2026-winter',
       description:
         'VketRealのGameVketブースで遊べるように、展示版のワールド制作とUdonの実装を手伝った。',
     },

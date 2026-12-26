@@ -18,6 +18,8 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
   const previousWork = currentIndex > 0 ? categoryWorks[currentIndex - 1] : undefined
   const nextWork = currentIndex >= 0 ? categoryWorks[currentIndex + 1] : undefined
   const headerMedia = work.heroMedia
+  const singleCaption = work.media.length === 1 ? work.media[0]?.caption : undefined
+  const galleryTitle = singleCaption || (work.vketExhibition ? 'ブースの様子' : '作品画像')
   const catalogSource = work.sources.find((source) => source.role === 'catalog')
   const eventPostSource = work.sources.find((source) => source.role === 'event-post')
   const videoSource = work.sources.find((source) => source.role === 'video')
@@ -35,6 +37,11 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
             </li>
             <li>
               <a href="/works/">制作</a>
+            </li>
+            <li>
+              <a href={`/works/?category=${work.category}#work-index`}>
+                {categoryLabels[work.category]}
+              </a>
             </li>
             <li aria-current="page">{work.title}</li>
           </ol>
@@ -136,7 +143,79 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
         </header>
 
         <div className="work-detail__content">
-          <section aria-labelledby="work-facts-title">
+          <div className="work-story">
+            <section
+              className="work-detail__introduction"
+              aria-labelledby="work-introduction-title"
+            >
+              <h2 id="work-introduction-title">作品紹介</h2>
+              {work.introduction.map((paragraph, index) => (
+                <p key={`${work.id}-introduction-${index}`}>{paragraph}</p>
+              ))}
+              {work.relatedSlugs && (
+                <ul className="work-connections" aria-label="関連作品">
+                  {work.relatedSlugs.map((slug) => {
+                    const other = works.find((item) => item.slug === slug)
+                    if (!other) throw new Error('関連作品が見つかりません: ' + slug)
+                    return (
+                      <li key={slug}>
+                        <a href={`/works/${slug}/`}>
+                          {other.heroMedia && (
+                            <img
+                              width="72"
+                              height="48"
+                              loading="lazy"
+                              alt=""
+                              src={other.heroMedia.url}
+                            />
+                          )}
+                          {other.title} →
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
+            {work.video && (
+              <section className="work-film" aria-labelledby="work-film-title">
+                <h2 id="work-film-title">紹介動画</h2>
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  aria-labelledby="work-film-title"
+                  aria-describedby="work-film-description"
+                  poster={work.video.poster}
+                  src={work.video.url}
+                >
+                  <track kind="captions" srcLang="ja" label="日本語" src={work.video.captions} />
+                </video>
+                <p id="work-film-description">{work.video.description}</p>
+                <a href={work.video.url}>動画ファイルを開く（MP4）</a>
+              </section>
+            )}
+            {videoSource ? (
+              <section aria-labelledby="work-video-title">
+                <h2 id="work-video-title">紹介動画</h2>
+                <Button
+                  role="link"
+                  variant="outline-primary"
+                  className="action-link"
+                  href={videoSource.url}
+                >
+                  YouTubeで紹介動画を見る
+                  <UiIcon
+                    className="external-mark"
+                    name="box-arrow-up-right"
+                    width="16"
+                    height="16"
+                  />
+                </Button>
+              </section>
+            ) : null}
+          </div>
+          <section className="work-facts" aria-labelledby="work-facts-title">
             <h2 id="work-facts-title">作品情報</h2>
             <dl className="fact-list">
               <div>
@@ -223,49 +302,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
               ) : null}
             </dl>
           </section>
-          <section className="work-detail__introduction" aria-labelledby="work-introduction-title">
-            <h2 id="work-introduction-title">作品紹介</h2>
-            {work.introduction.map((paragraph, index) => (
-              <p key={`${work.id}-introduction-${index}`}>{paragraph}</p>
-            ))}
-          </section>
-          {work.video && (
-            <section className="work-film" aria-labelledby="work-film-title">
-              <h2 id="work-film-title">紹介動画</h2>
-              <video
-                controls
-                playsInline
-                preload="none"
-                aria-labelledby="work-film-title"
-                aria-describedby="work-film-description"
-                poster={work.video.poster}
-                src={work.video.url}
-              >
-                <track kind="captions" srcLang="ja" label="日本語" src={work.video.captions} />
-              </video>
-              <p id="work-film-description">{work.video.description}</p>
-              <a href={work.video.url}>動画ファイルを開く（MP4）</a>
-            </section>
-          )}
-          {videoSource ? (
-            <section aria-labelledby="work-video-title">
-              <h2 id="work-video-title">紹介動画</h2>
-              <Button
-                role="link"
-                variant="outline-primary"
-                className="action-link"
-                href={videoSource.url}
-              >
-                YouTubeで紹介動画を見る
-                <UiIcon
-                  className="external-mark"
-                  name="box-arrow-up-right"
-                  width="16"
-                  height="16"
-                />
-              </Button>
-            </section>
-          ) : null}
         </div>
 
         {eventPostSource ? (
@@ -278,8 +314,8 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
         {work.media.length > 0 ? (
           <section className="work-gallery" aria-labelledby="work-gallery-title">
             <div className="work-gallery__heading">
-              <h2 id="work-gallery-title">作品画像</h2>
-              <p>{work.media.length}点</p>
+              <h2 id="work-gallery-title">{galleryTitle}</h2>
+              {work.media.length > 1 && <p>{work.media.length}点</p>}
             </div>
             <ul>
               {work.media.map((media, index) => (
@@ -293,9 +329,9 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
                       loading="lazy"
                       decoding="async"
                     />
-                    {(media.caption || media.credit) && (
+                    {((!singleCaption && media.caption) || media.credit) && (
                       <figcaption>
-                        {media.caption && <p>{media.caption}</p>}
+                        {!singleCaption && media.caption && <p>{media.caption}</p>}
                         {media.credit && (
                           <span className="work-gallery__credit">{media.credit}</span>
                         )}

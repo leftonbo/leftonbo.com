@@ -17,7 +17,7 @@ describe('App routes', () => {
     expect(screen.getByText('2004年ごろからゲームをつくっています。')).toBeInTheDocument()
     expect(screen.getByText('最近はVRChatのワールドや3Dモデルも。')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '代表作' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '掲載作品をすべて見る' })).toHaveClass(
+    expect(screen.getByRole('link', { name: '作品をすべて見る' })).toHaveClass(
       'section-heading-row__action',
     )
     expect(screen.getByRole('heading', { name: 'つくっているもの' })).toBeInTheDocument()
@@ -75,10 +75,18 @@ describe('App routes', () => {
 
     expect(screen.getByRole('heading', { name: 'つくっている人' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '活動の歩み' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Unityで「Infiroad」/ })).toHaveAttribute(
+      'href',
+      '/works/infiroad/',
+    )
+    expect(screen.getByRole('link', { name: /「でかプ」が新宿へ/ })).toHaveAttribute(
+      'href',
+      '/works/vket-real-2026-winter/',
+    )
     expect(screen.getByRole('heading', { name: '制作環境' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: '活動について' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '制作しているもの' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '公式の行き先' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'リンクと連絡先' })).toBeInTheDocument()
   })
 
   it('renders a detail page with an official destination and concise details', () => {
