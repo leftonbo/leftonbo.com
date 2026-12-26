@@ -216,6 +216,16 @@ export function validateWorks(issues: ContentValidationIssue[], works: readonly 
     }
     validateGameDetails(issues, `${path}.gameDetails`, work)
     validateVketExhibition(issues, path, work)
+    if (work.relatedEdition) {
+      const { slug, label } = work.relatedEdition
+      addRequiredTextIssue(issues, `${path}.relatedEdition.label`, label)
+      if (slug === work.slug || !works.some((other) => other.slug === slug)) {
+        issues.push({
+          path: `${path}.relatedEdition.slug`,
+          message: '別の作品記事のslugを指定してください。',
+        })
+      }
+    }
     if (work.video) {
       for (const key of ['url', 'poster', 'captions'] as const) {
         addSitePathIssue(issues, `${path}.video.${key}`, work.video[key])

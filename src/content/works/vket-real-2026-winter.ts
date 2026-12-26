@@ -16,6 +16,7 @@ export default {
   role: 'production-support',
   period: '2026',
   firstPublishedAt: '2026-12-19',
+  relatedEdition: { slug: 'massive-medal-pusher', label: 'VRChatで遊べる通常版を見る' },
   heroMedia: {
     kind: 'image',
     url: '/images/works/vket-real-2026-winter/hero.webp',

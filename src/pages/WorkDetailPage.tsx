@@ -95,6 +95,15 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
                   ) : null}
                 </div>
               ) : null}
+              {work.relatedEdition && (
+                <a
+                  className="text-link-arrow align-self-center"
+                  href={`/works/${work.relatedEdition.slug}/`}
+                >
+                  {work.relatedEdition.label}
+                  <UiIcon name="arrow-right" width="16" height="16" />
+                </a>
+              )}
               {actionLinks.map((link) =>
                 link.disabled ? (
                   <span

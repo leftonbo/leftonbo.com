@@ -228,6 +228,21 @@ describe('WorkDetailPage', () => {
     expect(within(worldRow).queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('でかプの通常版と展示版をそれぞれの記事から行き来できる', () => {
+    const { rerender } = render(
+      <WorkDetailPage work={getWork('massive-medal-pusher')} works={works} />,
+    )
+    expect(screen.getByRole('link', { name: 'VketRealでの展示版を見る' })).toHaveAttribute(
+      'href',
+      '/works/vket-real-2026-winter/',
+    )
+    rerender(<WorkDetailPage work={getWork('vket-real-2026-winter')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatで遊べる通常版を見る' })).toHaveAttribute(
+      'href',
+      '/works/massive-medal-pusher/',
+    )
+  })
+
   it('VketRealの写真を区別し、紹介動画の読み込みは再生まで待つ', () => {
     const { container } = render(
       <WorkDetailPage work={getWork('vket-real-2026-winter')} works={works} />,

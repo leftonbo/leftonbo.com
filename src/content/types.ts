@@ -114,6 +114,7 @@ export interface Work {
   readonly gameDetails?: GameDetails
   readonly vketExhibition?: VketExhibition
   readonly heroMedia: WorkMedia | null
+  readonly relatedEdition?: { readonly slug: string; readonly label: string }
   readonly video?: {
     readonly url: string
     readonly poster: string
