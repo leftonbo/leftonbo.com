@@ -57,7 +57,11 @@ it('メダルの購入後、プレステージの解禁前後と次の周で案�
   localStorage.setItem(key, JSON.stringify({ game: { ...state, best: 1e14 }, soundEnabled: true }))
   play()
   expect(screen.getByRole('status')).toHaveTextContent('プレステージすると全ての生産力が上がる')
-  fireEvent.click(screen.getByRole('button', { name: /プレステージ/ }))
+  const button = screen.getByRole('button', { name: /プレステージ/ })
+  const next = button.textContent.match(/リセットして全アイテム倍率 (x[\d.]+)/)?.[1]
+  expect(next).toBeDefined()
+  fireEvent.click(button)
+  expect(screen.getByText('全アイテム倍率')).toHaveTextContent('全アイテム倍率 ' + next)
   expect(screen.getByRole('status')).toHaveTextContent('Infinity を目指せ！')
   expect(JSON.parse(localStorage.getItem(key)!).game.multiplier).toBeGreaterThan(1)
 })

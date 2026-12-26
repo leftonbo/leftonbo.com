@@ -16,9 +16,9 @@ export function ManaIcon({ name = 'mana' }: { name?: SymbolName }) {
     >
       {name === 'mana' && (
         <>
-          <path d="M32 2Q34 12 46 25C78 64 3 79 10 39Q11 30 21 21Q29 12 32 2" fill="#ffad62" />
-          <path d="M13 37Q8 66 43 58Q65 49 46 26Q50 51 26 50Q15 49 13 37" fill="#f67152" />
-          <path d="M31 22Q33 34 43 37Q33 39 31 51Q28 39 18 37Q28 34 31 22" fill="#fff7d6" />
+          <path d="M32 2Q34 12 46 25C78 64 3 79 10 39Q11 30 21 21Q29 12 32 2" fill="#65cfff" />
+          <path d="M13 37Q8 66 43 58Q65 49 46 26Q50 51 26 50Q15 49 13 37" fill="#3070ed" />
+          <path d="M31 22Q33 34 43 37Q33 39 31 51Q28 39 18 37Q28 34 31 22" fill="#f2fcff" />
         </>
       )}
       {name === 'infiroad' && (
@@ -35,12 +35,12 @@ export function ManaIcon({ name = 'mana' }: { name?: SymbolName }) {
       )}
       {name === 'tonbo-battlefield-the-two-bases' && (
         <>
-          <path fill="#449adc" d="M13 19L29 5L42 21L29 55L17 48L20 35" />
-          <path fill="#88f6ff" d="M43 32L60 15L56 31L61 48Z" />
-          <path fill="#57d9ff" d="M1 32L19 15L36 18L49 32L32 49L15 46Z" />
-          <path fill="#cfffff" d="M1 32L19 15L36 18L29 30Z" />
-          <path fill="#338aca" d="M15 46L29 30L49 32L32 49Z" />
-          <path fill="#b0fbff" d="M29 30L41 25L36 38Z" />
+          <path fill="#30b4b0" d="M13 19L29 5L42 21L29 55L17 48L20 35" />
+          <path fill="#82ffdf" d="M43 32L60 15L56 31L61 48Z" />
+          <path fill="#50ead4" d="M1 32L19 15L36 18L49 32L32 49L15 46Z" />
+          <path fill="#ccfff2" d="M1 32L19 15L36 18L29 30Z" />
+          <path fill="#249eae" d="M15 46L29 30L49 32L32 49Z" />
+          <path fill="#a4ffeb" d="M29 30L41 25L36 38Z" />
           <circle cx="17" cy="30" r="4" fill="#24243f" />
         </>
       )}

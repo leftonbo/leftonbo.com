@@ -82,8 +82,7 @@
 .mana__bar button,
 .mana__total,
 .mana__items li,
-.mana__buy,
-.mana__controls {
+.mana__buy {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -116,6 +115,8 @@
 .mana__total b {
   margin-left: auto;
   font-size: 0.9em;
+  text-align: right;
+  line-height: 1.2;
 }
 .mana__guide,
 .mana__finish {
@@ -228,7 +229,8 @@
 
 .mana__controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  gap: 0.55rem;
 }
 .mana__controls,
 .mana__items + .mana__action {
@@ -245,12 +247,21 @@
   display: block;
   font-size: 0.82em;
 }
+.mana__prestige small span {
+  white-space: nowrap;
+}
 .mana :is(.mana__buy, .mana__action):enabled:is(:focus-visible, :hover) {
   background: var(--color-flame-pale);
 }
 .mana :is(.mana__buy, .mana__action):enabled:active {
   transform: translateY(2px);
   box-shadow: none;
+}
+
+@media (max-width: 1199.98px) {
+  .mana__total b span {
+    display: block;
+  }
 }
 
 @media (max-width: 991.98px) {
@@ -295,6 +306,18 @@
     width: 1.8rem;
     height: 1.8rem;
   }
+  .mana__total b {
+    font-size: 0.82em;
+  }
+  .mana__prestige small span {
+    display: block;
+  }
+  .mana .mana__action {
+    padding: 0.4rem 0.25rem;
+  }
+  .mana__action small {
+    line-height: 1.2;
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -326,6 +349,9 @@
   .mana__total {
     justify-content: center;
   }
+  .mana__total strong {
+    font-size: min(1.6rem, 6.4vw);
+  }
   .mana__guide,
   .mana__finish {
     text-align: center;
@@ -337,7 +363,7 @@
     gap: 0.25rem;
   }
   .mana__quantity,
-  .mana__total span {
+  .mana__total > span {
     font-size: 0.8em;
   }
   .mana__name strong {

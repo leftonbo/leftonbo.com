@@ -149,7 +149,11 @@ export function ManaHero({ works, children }: Props) {
                 {cleared ? 'Infinity' : formatAmount(game.mana)}
               </strong>
               {producing && <span>+{formatRate(production(game, 0))} / 秒</span>}
-              {game.multiplier > 1 && <b>×{game.multiplier}</b>}
+              {game.multiplier > 1 && (
+                <b>
+                  全アイテム倍率 <span>x{game.multiplier}</span>
+                </b>
+              )}
             </div>
             {cleared ? (
               <p role="status" className="mana__finish">
@@ -270,7 +274,10 @@ export function ManaHero({ works, children }: Props) {
                         reactTo('prestige')
                       }}
                     >
-                      プレステージ<small>×{multiplier} で最初から</small>
+                      プレステージ
+                      <small>
+                        リセットして<span>全アイテム倍率 x{multiplier}</span>
+                      </small>
                     </button>
                   )}
                 </div>
