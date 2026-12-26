@@ -7,15 +7,6 @@ import sharedCss from './pages/shared.css?raw'
 import workDetailCss from './pages/work-detail.css?raw'
 
 describe('home layout styles', () => {
-  it('uses the dark hero composition without the former outline ornaments', () => {
-    expect(homeCss).toMatch(/\.hero\s*\{[^}]*min-height: clamp\(32rem, 71vh, 45rem\);/s)
-    expect(homeCss).toMatch(
-      /\.hero h1 span\s*\{[^}]*font-size: clamp\(3\.6rem, 7\.2vw, 6\.5rem\);/s,
-    )
-    expect(homeCss).toMatch(/\.hero h1 span,\s*\.hero h1 small\s*\{[^}]*display: block;/s)
-    expect(homeCss).toMatch(/\.hero::before\s*\{[^}]*border: 0;/s)
-  })
-
   it('keeps shared page introductions within the compact type scale', () => {
     expect(componentsCss).toMatch(
       /\.page-intro\s*\{[^}]*padding-block: clamp\(2\.5rem, 5vw, 3\.25rem\) clamp\(2rem, 4vw, 2\.5rem\);/s,

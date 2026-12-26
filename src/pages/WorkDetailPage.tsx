@@ -58,7 +58,6 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
             )}
           </div>
           <div className="work-detail__title">
-            <p className="section-kicker">{categoryLabels[work.category]}</p>
             <h1>{work.title}</h1>
             <p>{work.summary}</p>
             <div className="work-detail__actions">

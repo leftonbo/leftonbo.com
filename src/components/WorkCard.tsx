@@ -1,7 +1,6 @@
-import { Badge, Card } from 'react-bootstrap'
+import { Card } from 'react-bootstrap'
 import { categoryLabels, roleLabels } from '../app/presentation'
 import type { Work } from '../content/types'
-import { UiIcon } from './UiIcon'
 import { WorkMark } from './WorkMark'
 
 interface WorkCardProps {
@@ -31,26 +30,12 @@ export function WorkCard({ work }: WorkCardProps) {
         </div>
         <Card.Body className="work-card__body">
           <ul className="work-card__tags" aria-label="作品情報">
-            <Badge as="li" bg="" pill data-tone="category">
-              {categoryLabels[work.category]}
-            </Badge>
-            {work.period ? (
-              <Badge as="li" bg="" pill>
-                {work.period}
-              </Badge>
-            ) : null}
-            {work.role !== 'pending-confirmation' ? (
-              <Badge as="li" bg="" pill>
-                {roleLabels[work.role]}
-              </Badge>
-            ) : null}
+            <li>{categoryLabels[work.category]}</li>
+            {work.period ? <li>{work.period}</li> : null}
+            {work.role !== 'pending-confirmation' ? <li>{roleLabels[work.role]}</li> : null}
           </ul>
           <h3>{work.title}</h3>
           <p>{work.summary}</p>
-          <span className="work-card__detail">
-            作品を見る
-            <UiIcon className="work-card__detail-arrow" name="arrow-right" width="18" height="18" />
-          </span>
         </Card.Body>
       </a>
     </Card>

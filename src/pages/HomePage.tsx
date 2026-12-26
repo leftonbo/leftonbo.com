@@ -1,4 +1,5 @@
 import { Button, Card } from 'react-bootstrap'
+import { Trehot } from '../components/Trehot'
 import { ExternalLink } from '../components/ExternalLink'
 import { HeroWispParade } from '../components/HeroWispParade'
 import { OfficialLinkIcon } from '../components/OfficialLinkIcon'
@@ -44,21 +45,10 @@ export function HomePage({
         <HeroWispParade />
         <div className="container hero__foreground">
           <div className="hero__content">
-            <div className="hero__identity">
-              <img
-                className="hero__avatar"
-                src="/images/profile.webp"
-                alt={`${profile.name}のプロフィールアイコン`}
-                width="512"
-                height="512"
-                loading="eager"
-                decoding="async"
-              />
-              <h1>
-                <span>{profile.name}</span>
-                <small>{profile.reading}</small>
-              </h1>
-            </div>
+            <h1>
+              <span>{profile.name}</span>
+              <small>{profile.reading}</small>
+            </h1>
             <p className="hero__tagline">{profile.tagline}</p>
             <div className="hero__introduction">
               {homeContent.introduction.map((paragraph) => (
@@ -70,11 +60,12 @@ export function HomePage({
                 制作を見る
                 <UiIcon name="arrow-right" width="16" height="16" />
               </Button>
-              <Button role="link" variant="hero-secondary" className="action-link" href="/profile/">
+              <a className="hero__profile" href="/profile/">
                 プロフィール
-              </Button>
+              </a>
             </div>
           </div>
+          <Trehot />
         </div>
       </section>
 
@@ -84,15 +75,10 @@ export function HomePage({
             <h2 className="section-title" id="entrance-title">
               代表作
             </h2>
-            <Button
-              role="link"
-              variant="primary"
-              className="action-link section-heading-row__action"
-              href="/works/"
-            >
+            <a className="text-link-arrow section-heading-row__action" href="/works/">
               掲載作品をすべて見る
               <UiIcon name="arrow-right" width="16" height="16" />
-            </Button>
+            </a>
           </div>
           <ul className="work-card-grid work-card-grid--featured" aria-label="代表作">
             {entranceWorks.map((work) => (

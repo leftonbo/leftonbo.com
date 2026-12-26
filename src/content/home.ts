@@ -1,10 +1,7 @@
 import type { HomeContent } from './types'
 
 export const homeContent = {
-  introduction: [
-    'ゲームづくりを中心に、活動をまとめています。',
-    'VRChatワールド、3Dモデル、Webなど。',
-  ],
+  introduction: ['2004年ごろからゲームをつくっています。', '最近はVRChatのワールドや3Dモデルも。'],
   activities: [
     {
       kind: 'works',

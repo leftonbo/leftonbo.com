@@ -8,25 +8,14 @@ describe('App routes', () => {
   it('renders the top page with the primary journey', () => {
     const { container } = render(<App pathname="/" />)
     expect(screen.getByRole('heading', { level: 1, name: /LefTonbo/ })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'src',
-      '/images/profile.webp',
-    )
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'width',
-      '512',
-    )
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'height',
-      '512',
-    )
+    expect(screen.getByRole('button', { name: 'トレホットにタッチ' })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: '制作を見る' })[0]).toHaveAttribute(
       'href',
       '/works/',
     )
     expect(screen.getByText('放浪するゲームクリエイター')).toBeInTheDocument()
-    expect(screen.getByText('ゲームづくりを中心に、活動をまとめています。')).toBeInTheDocument()
-    expect(screen.getByText('VRChatワールド、3Dモデル、Webなど。')).toBeInTheDocument()
+    expect(screen.getByText('2004年ごろからゲームをつくっています。')).toBeInTheDocument()
+    expect(screen.getByText('最近はVRChatのワールドや3Dモデルも。')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '代表作' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '掲載作品をすべて見る' })).toHaveClass(
       'section-heading-row__action',
@@ -78,6 +67,21 @@ describe('App routes', () => {
       'false',
     )
     expect(container.querySelector('.hero-wisps')).not.toHaveClass('hero-wisps--paused')
+  })
+
+  it('クリックとキーボードでトレホットの表情を順に変えられる', async () => {
+    const user = userEvent.setup()
+    render(<App pathname="/" />)
+    const trehot = screen.getByRole('button', { name: 'トレホットにタッチ' })
+    const status = screen.getByRole('status')
+    await user.click(trehot)
+    expect(status).toHaveTextContent('笑っている')
+    await user.keyboard('{Enter}')
+    expect(status).toHaveTextContent('おじぎしている')
+    await user.keyboard(' ')
+    expect(status).toHaveTextContent('星の形')
+    await user.click(trehot)
+    expect(status).toHaveTextContent('こちらを見ている')
   })
 
   it('renders the profile without an activity policy section', () => {
