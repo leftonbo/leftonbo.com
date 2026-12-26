@@ -216,6 +216,12 @@ export function validateWorks(issues: ContentValidationIssue[], works: readonly 
     }
     validateGameDetails(issues, `${path}.gameDetails`, work)
     validateVketExhibition(issues, path, work)
+    if (work.video) {
+      for (const key of ['url', 'poster', 'captions'] as const) {
+        addSitePathIssue(issues, `${path}.video.${key}`, work.video[key])
+      }
+      addRequiredTextIssue(issues, `${path}.video.description`, work.video.description)
+    }
     if (work.heroMedia !== null) {
       validateWorkMediaItem(issues, `${path}.heroMedia`, work.heroMedia)
     }

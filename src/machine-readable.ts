@@ -65,6 +65,7 @@ export function getMachineReadableFiles(): Record<string, string> {
             }
           : null,
         heroMedia: work.heroMedia,
+        video: work.video,
         media: work.media,
         featuredOrder: work.featuredOrder,
         links: work.links.map((link) => ({

@@ -228,6 +228,19 @@ describe('WorkDetailPage', () => {
     expect(within(worldRow).queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('VketRealの写真を区別し、紹介動画の読み込みは再生まで待つ', () => {
+    const { container } = render(
+      <WorkDetailPage work={getWork('vket-real-2026-winter')} works={works} />,
+    )
+    expect(screen.getByRole('img', { name: /ポスターとプレイ画面/ })).toBeInTheDocument()
+    expect(screen.getByText('設営時の様子')).toBeInTheDocument()
+    const video = container.querySelector('video')
+    expect(video).toHaveAttribute('controls')
+    expect(video).toHaveAttribute('preload', 'none')
+    expect(video).not.toHaveAttribute('autoplay')
+    expect(video?.querySelector('track[kind=captions]')).toHaveAttribute('srclang', 'ja')
+  })
+
   it('VketRealの展示版はでかプチームへの制作協力として紹介する', () => {
     const work = { ...getWork('vket-real-2026-winter'), heroMedia: null }
     const { container } = render(<WorkDetailPage work={work} works={works} />)

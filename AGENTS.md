@@ -49,6 +49,8 @@ Use React state for interactive behavior; do not load Bootstrap's DOM-manipulati
 
 ## Testing Guidelines
 
+- 写真・動画・3Dモデルを追加するときは、原本を変更せず、公開用に圧縮する。撮影位置など不要なメタデータを除去し、変換前後の容量とブラウザでの見え方・再生を確認する。具体的な手順は `docs/content-authoring.md` を参照する。
+
 Write behavior-focused Vitest tests with Testing Library in the configured `jsdom` environment. Cover routing, machine-readable output, and accessibility regressions when affected. No numeric coverage threshold is configured; add targeted tests for every changed behavior.
 
 ## Commit Message Guidelines

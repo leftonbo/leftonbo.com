@@ -220,6 +220,24 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
               <p key={`${work.id}-introduction-${index}`}>{paragraph}</p>
             ))}
           </section>
+          {work.video && (
+            <section className="work-film" aria-labelledby="work-film-title">
+              <h2 id="work-film-title">紹介動画</h2>
+              <video
+                controls
+                playsInline
+                preload="none"
+                aria-labelledby="work-film-title"
+                aria-describedby="work-film-description"
+                poster={work.video.poster}
+                src={work.video.url}
+              >
+                <track kind="captions" srcLang="ja" label="日本語" src={work.video.captions} />
+              </video>
+              <p id="work-film-description">{work.video.description}</p>
+              <a href={work.video.url}>動画ファイルを開く（MP4）</a>
+            </section>
+          )}
           {videoSource ? (
             <section aria-labelledby="work-video-title">
               <h2 id="work-video-title">紹介動画</h2>
