@@ -198,6 +198,7 @@ export interface HomeWorksActivityPresentation {
   readonly areaId: ActivityArea['id']
   readonly label: string
   readonly category: WorkCategory
+  readonly workSlugs: readonly Work['slug'][]
 }
 
 export interface HomeExternalActivityPresentation {
@@ -216,11 +217,7 @@ export interface HomePrimaryLink {
   readonly label: string
 }
 
-export const wispItems = ['coal', 'candy', 'ghost', 'medal'] as const
-export type WispItem = (typeof wispItems)[number]
-
 export interface HomeContent {
-  readonly wispWorks: Record<WispItem, { slug: Work['slug']; hint: string }>
   readonly introduction: readonly string[]
   readonly activities: readonly HomeActivityPresentation[]
   readonly primaryLinks: readonly HomePrimaryLink[]

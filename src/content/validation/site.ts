@@ -1,7 +1,6 @@
 import {
   externalLinkCategories,
   externalLinkStatuses,
-  wispItems,
   workCategories,
   type ActivityArea,
   type ContentValidationIssue,
@@ -76,22 +75,7 @@ export function validateHomeContent(
 ): void {
   validateIntroduction(issues, 'home.introduction', home.introduction)
   const activityAreaById = new Map(activityAreas.map((area) => [area.id, area]))
-  const workSlugs = new Set(works.map((work) => work.slug))
-  addDuplicateIssues(
-    issues,
-    'home.wispWorks',
-    wispItems.map((id) => home.wispWorks[id].slug),
-  )
-  for (const id of wispItems) {
-    const { slug, hint } = home.wispWorks[id]
-    if (!workSlugs.has(slug)) {
-      issues.push({
-        path: `home.wispWorks.${id}.slug`,
-        message: `参照先の作品が見つかりません: ${slug}`,
-      })
-    }
-    addRequiredTextIssue(issues, `home.wispWorks.${id}.hint`, hint)
-  }
+  const workBySlug = new Map(works.map((work) => [work.slug, work]))
   const linkById = new Map(links.map((link) => [link.id, link]))
 
   addDuplicateIssues(
@@ -114,6 +98,24 @@ export function validateHomeContent(
 
     if (activity.kind === 'works') {
       addEnumIssue(issues, `${path}.category`, activity.category, workCategorySet)
+      if (!Array.isArray(activity.workSlugs) || activity.workSlugs.length === 0) {
+        issues.push({ path: `${path}.workSlugs`, message: '作品slugが1件以上必要です。' })
+        return
+      }
+      addDuplicateIssues(issues, `${path}.workSlugs`, activity.workSlugs)
+      activity.workSlugs.forEach((slug, slugIndex) => {
+        const slugPath = `${path}.workSlugs[${slugIndex}]`
+        addRequiredTextIssue(issues, slugPath, slug)
+        const work = workBySlug.get(slug)
+        if (work === undefined) {
+          issues.push({ path: slugPath, message: `参照先の作品が見つかりません: ${slug}` })
+        } else if (work.category !== activity.category) {
+          issues.push({
+            path: slugPath,
+            message: `作品カテゴリが一致しません: ${work.category}`,
+          })
+        }
+      })
       return
     }
 
