@@ -102,6 +102,14 @@
   overflow: visible;
 }
 
+.trehot__model {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  aspect-ratio: 820 / 760;
+  pointer-events: none;
+}
+
 .trehot__trail {
   color: var(--color-spark);
 }

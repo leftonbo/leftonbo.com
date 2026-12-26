@@ -1,4 +1,5 @@
-import { useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import type { TrehotScene } from './trehot-scene'
 
 const poses = {
   look: { next: 'wave', description: 'こちらを見ている' },
@@ -7,10 +8,46 @@ const poses = {
   sparkle: { next: 'look', description: '目を星の形に輝かせている' },
 } as const
 const art = '/images/trehot.svg'
+export type TrehotPose = keyof typeof poses
 
 export function Trehot() {
-  const [pose, setPose] = useState<keyof typeof poses>('look')
+  const [pose, setPose] = useState<TrehotPose>('look')
   const [look, setLook] = useState({ x: 0, y: 0 })
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [scene, setScene] = useState<TrehotScene>()
+
+  useEffect(() => {
+    const element = canvas.current
+    if (!element || !window.WebGL2RenderingContext) return
+    let active = true
+    let model: TrehotScene | undefined
+    async function start(target: HTMLCanvasElement) {
+      const { createTrehotScene } = await import('./trehot-scene')
+      if (!active) return
+      model = await createTrehotScene(target)
+      if (active) setScene(model)
+      else model.dispose()
+    }
+    function fallback() {
+      active = false
+      model?.dispose()
+      model = undefined
+      setScene(undefined)
+    }
+    element.addEventListener('webglcontextlost', fallback)
+    void start(element).catch((error: unknown) => {
+      if (active) console.warn('トレホットをイラストで表示します。', error)
+    })
+    return () => {
+      active = false
+      element.removeEventListener('webglcontextlost', fallback)
+      model?.dispose()
+    }
+  }, [])
+
+  useEffect(() => {
+    scene?.update(pose, look.x, look.y)
+  }, [scene, pose, look])
 
   function followPointer(event: PointerEvent<HTMLButtonElement>) {
     if (
@@ -20,6 +57,7 @@ export function Trehot() {
       return
     }
     const bounds = event.currentTarget.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return
     setLook({
       x: Math.round(((event.clientX - bounds.left) / bounds.width - 0.5) * 40),
       y: Math.round(((event.clientY - bounds.top) / bounds.height - 0.5) * 24),
@@ -54,7 +92,7 @@ export function Trehot() {
             <use href={art + '#diamond'} transform="translate(220 -247) rotate(15) scale(.95)" />
             <use href={art + '#diamond'} transform="translate(307 173) rotate(12) scale(.49)" />
           </g>
-          <g className="trehot__pose" data-pose={pose}>
+          <g className="trehot__pose" data-pose={pose} visibility={scene ? 'hidden' : 'visible'}>
             <use href={art + '#wing'} transform="translate(-139 55) rotate(189) scale(.94)" />
             <use href={art + '#wing'} transform="translate(-157 132) rotate(170) scale(.78)" />
             <use href={art + '#wing'} transform="translate(139 55) rotate(-9) scale(.94)" />
@@ -90,6 +128,7 @@ export function Trehot() {
             ))}
           </g>
         </svg>
+        <canvas className="trehot__model" ref={canvas} hidden={!scene} aria-hidden="true" />
         <span className="trehot__hint">トレホットにタッチ</span>
       </button>
       <span className="visually-hidden" role="status">

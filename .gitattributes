@@ -13,3 +13,4 @@
 *.mp4 binary filter=lfs diff=lfs merge=lfs
 *.avi binary filter=lfs diff=lfs merge=lfs
 *.mov binary filter=lfs diff=lfs merge=lfs
+*.glb binary filter=lfs diff=lfs merge=lfs
