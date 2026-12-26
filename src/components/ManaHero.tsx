@@ -5,7 +5,7 @@ import { ManaIcon } from './ManaIcon'
 import {
   buyAll,
   formatAmount,
-  goal,
+  formatRate,
   nextMultiplier,
   prestige,
   price,
@@ -17,23 +17,24 @@ import {
   upgrades,
   tapGain,
 } from './mana-game'
-import { useManaSound } from './useManaSound'
+import { useManaProgress } from './useManaProgress'
 import { useRepeatPress } from './useRepeatPress'
 import '../styles/pages/mana.css'
 
 type Props = { works: readonly Work[]; children: ReactNode }
 
 export function ManaHero({ works, children }: Props) {
-  const [game, setGame] = useState(() => startGame())
   const [active, setActive] = useState(false)
   const [drop, setDrop] = useState({ id: 0, amount: 0 })
   const [face, setFace] = useState<TrehotPose>('look')
   const timeout = useRef<number>(undefined)
   const hero = useRef<HTMLElement>(null)
-  const sound = useManaSound()
-  const cleared = game.mana >= goal
-  const producing = active && !cleared && game.items[0]!.level > 0
-  const playFinale = useEffectEvent(() => sound.play('infinity'))
+  const { game, setGame, sound, cleared } = useManaProgress(active)
+  const hasFairy = game.items[0]!.level > 0
+  const producing = active && !cleared && hasFairy
+  const playFinale = useEffectEvent(() => {
+    if (active) sound.play('infinity')
+  })
 
   useEffect(() => {
     if (cleared) playFinale()
@@ -49,7 +50,7 @@ export function ManaHero({ works, children }: Props) {
       if (!document.hidden) setGame((current) => tick(current, dt))
     }, 100)
     return () => window.clearInterval(timer)
-  }, [producing])
+  }, [producing, setGame])
 
   useEffect(() => () => window.clearTimeout(timeout.current), [])
 
@@ -92,6 +93,7 @@ export function ManaHero({ works, children }: Props) {
   const hint = !active ? 'トレホットにタッチ' : cleared ? 'ぐるぐる……' : 'タッチ・長押しでためる'
   const completeSet = game.items.every((item) => item.level > 0)
   const multiplier = nextMultiplier(game)
+  const canPrestige = completeSet && multiplier > game.multiplier
   return (
     <section className="hero" ref={hero}>
       <div className="container hero__foreground">
@@ -146,7 +148,7 @@ export function ManaHero({ works, children }: Props) {
               <strong aria-label={'マナ ' + formatAmount(game.mana)}>
                 {cleared ? 'Infinity' : formatAmount(game.mana)}
               </strong>
-              {producing && <span>+{formatAmount(production(game, 0))} / 秒</span>}
+              {producing && <span>+{formatRate(production(game, 0))} / 秒</span>}
               {game.multiplier > 1 && <b>×{game.multiplier}</b>}
             </div>
             {cleared ? (
@@ -154,16 +156,22 @@ export function ManaHero({ works, children }: Props) {
                 トレホットが目を回しちゃった！
               </p>
             ) : (
-              <p className="mana__guide">
-                {completeSet ? (
+              <p className="mana__guide" role="status">
+                {game.multiplier > 1 ? (
+                  'Infinity を目指せ！'
+                ) : canPrestige ? (
+                  'プレステージすると全ての生産力が上がる'
+                ) : completeSet ? (
                   <>
-                    目標は <ManaIcon /> 1e308 で Infinity！
+                    さらに <ManaIcon />
+                    <span className="visually-hidden">マナ</span> を貯めるとプレステージ可能
                   </>
-                ) : game.items[0]!.level ? (
-                  '下の仲間が、ひとつ上の仲間を増やします。'
+                ) : hasFairy ? (
+                  '新しいアイテムは前のアイテムを増やす'
                 ) : (
                   <>
-                    まずは <ManaIcon /> を集めて妖精を呼ぼう。
+                    <ManaIcon />
+                    <span className="visually-hidden">マナ</span> を集めて妖精を呼ぼう
                   </>
                 )}
               </p>
@@ -175,33 +183,45 @@ export function ManaHero({ works, children }: Props) {
                 const work = works.find((work) => work.slug === slug)
                 if (!work) throw new Error('関連作品が見つかりません: ' + slug)
                 const cost = price(game, i)
+                const product = upgrades[i - 1]
+                const rate = formatRate(cleared ? 0 : production(game, i))
+                const productName = product?.name ?? 'マナ'
                 return (
                   <li key={slug}>
-                    <ManaIcon name={slug} />
-                    <div className="mana__name">
-                      <strong>{name}</strong>
+                    <div className="mana__item-icon">
+                      <ManaIcon name={slug} />
+                      {item.level > 0 && <b>Lv.{item.level}</b>}
+                    </div>
+                    <div className="mana__details">
+                      <div className="mana__name">
+                        <strong>{name}</strong>
+                        {item.level > 0 && (
+                          <span className="mana__quantity">×{formatAmount(item.count)}</span>
+                        )}
+                      </div>
                       {item.level > 0 ? (
-                        <a
-                          href={'/works/' + slug + '/'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={work.title + 'を別のタブで開く'}
-                        >
-                          {work.title}
-                          <span className="visually-hidden">（別タブ）</span> ↗
-                        </a>
+                        <>
+                          <a
+                            href={'/works/' + slug + '/'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={work.title + 'を別のタブで開く'}
+                          >
+                            {work.title}
+                            <span className="visually-hidden">（別タブ）</span> ↗
+                          </a>
+                          <span
+                            className="mana__rate"
+                            title={productName + 'を毎秒' + rate + '生産'}
+                          >
+                            <ManaIcon name={product?.slug} />
+                            <span className="visually-hidden">{productName}</span> +{rate} / 秒
+                          </span>
+                        </>
                       ) : (
-                        <small>
-                          {i === 0 ? '自動でためる' : upgrades[i - 1]!.name + 'を増やす'}
-                        </small>
+                        <small>{i === 0 ? '自動でためる' : productName + 'を増やす'}</small>
                       )}
                     </div>
-                    {item.level > 0 && (
-                      <div className="mana__quantity">
-                        <b>Lv.{item.level}</b>
-                        <span>×{formatAmount(item.count)}</span>
-                      </div>
-                    )}
                     {!cleared && (
                       <button
                         type="button"
@@ -240,7 +260,7 @@ export function ManaHero({ works, children }: Props) {
               completeSet && (
                 <div className="mana__controls">
                   <MaxButton onBuy={() => buy()} />
-                  {multiplier > game.multiplier && (
+                  {canPrestige && (
                     <button
                       type="button"
                       className="mana__action mana__prestige"

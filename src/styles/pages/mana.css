@@ -123,6 +123,9 @@
   font-size: 0.89em;
   color: var(--color-inverse-muted);
 }
+.mana__guide .mana-icon {
+  vertical-align: -0.15em;
+}
 .mana__finish {
   color: var(--color-spark);
   font-size: 1rem;
@@ -137,38 +140,69 @@
   padding: 0.38rem 0;
   min-height: 4.1rem;
 }
-.mana__items li > .mana-icon {
-  width: 3rem;
-  height: 3rem;
-  flex-shrink: 0;
+.mana__item-icon {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 3rem;
+  line-height: 1.15;
+  font-size: 0.75rem;
+  color: var(--color-inverse-muted);
+}
+.mana__item-icon > svg {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.mana__details {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
 }
 .mana__name {
-  flex: 1;
-  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+  white-space: nowrap;
 }
 .mana__name strong {
   font-family: var(--font-display);
   font-weight: 400;
 }
-.mana__name a,
-.mana__name small,
-.mana__quantity span {
-  display: block;
-  font-size: 0.82em;
+.mana__quantity,
+.mana__details small,
+.mana__details a,
+.mana__rate {
   color: var(--color-inverse-muted);
+  font-size: 0.84em;
 }
-.mana__name a {
+.mana__quantity {
+  font-weight: 600;
+}
+.mana__details a {
   color: var(--color-spark);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  padding-block: 0.2rem;
+  padding-block: 0.18rem;
 }
-.mana__name a:hover {
+.mana__details a:hover {
   color: var(--color-flame-pale);
 }
-.mana__quantity {
-  text-align: right;
+.mana__rate {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--color-flame-pale);
+  white-space: nowrap;
+}
+.mana__rate .mana-icon {
+  width: 1.52em;
+  height: 1.52em;
 }
 .mana .mana__buy,
 .mana .mana__action {
@@ -225,11 +259,27 @@
   }
   .mana__items li {
     gap: 0.35rem;
-    min-height: 3.75rem;
+    min-height: 4rem;
+    padding-block: 0.2rem;
   }
-  .mana__items li > .mana-icon {
-    width: 2.15rem;
-    height: 2.15rem;
+  .mana__item-icon {
+    flex-basis: 2.45rem;
+    font-size: 0.68rem;
+  }
+  .mana__item-icon > svg {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+  .mana__name,
+  .mana__details {
+    column-gap: 0.32rem;
+  }
+  .mana__rate {
+    gap: 0.15rem;
+  }
+  .mana__details a,
+  .mana__rate {
+    font-size: 0.86em;
   }
   .mana .mana__buy {
     min-width: 5.55rem;
@@ -293,15 +343,42 @@
   .mana__name strong {
     font-size: 0.85em;
   }
-  .mana__items li > .mana-icon {
-    width: 1.65rem;
-    height: 1.65rem;
+  .mana__item-icon {
+    flex-basis: 2.2rem;
+    font-size: 0.63rem;
+  }
+  .mana__rate {
+    font-size: 0.8em;
+  }
+  .mana__total {
+    gap: 0.25rem;
   }
   .mana__total strong {
     font-size: 1.3rem;
   }
   .mana__total b {
     font-size: 0.75em;
+  }
+}
+
+@container (max-width: 18rem) {
+  .mana__details a,
+  .mana__rate {
+    grid-column: 1 / -1;
+  }
+  .mana__details a {
+    grid-row: 3;
+    padding: 0;
+    font-size: 0.82em;
+    letter-spacing: -0.015em;
+  }
+  .mana__rate {
+    grid-row: 2;
+    line-height: 1.2;
+  }
+  .mana__rate .mana-icon {
+    width: 1.3em;
+    height: 1.3em;
   }
 }
 

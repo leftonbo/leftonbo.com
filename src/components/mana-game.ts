@@ -35,8 +35,10 @@ export function production(game: ManaGame, index: number) {
   return Math.min(goal, upgrades[index]!.rate * 4 * 3.15 ** (level - 1) * count * game.multiplier)
 }
 
+// 初周はメダル購入後にもう一段階ためる。倍率そのものは従来の最高所持量で決める。
 export function nextMultiplier(game: ManaGame) {
-  return 1 + Math.floor(Math.log2(Math.max(1, game.best / 1e8)) ** 2) / 10
+  if (game.multiplier === 1 && game.best < 1e11) return 1
+  return (10 + Math.floor(Math.log2(Math.max(1, game.best / 1e8)) ** 2)) / 10
 }
 
 function earn(game: ManaGame, amount: number) {
@@ -93,4 +95,10 @@ export function formatAmount(amount: number) {
   if (amount >= goal) return '∞'
   if (amount < 10000) return Math.floor(amount).toLocaleString('en-US')
   return amount.toExponential(1).replace('.0e+', 'e').replace('e+', 'e')
+}
+
+const rateFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
+export function formatRate(amount: number) {
+  return amount < 10000 ? rateFormatter.format(amount) : formatAmount(amount)
 }

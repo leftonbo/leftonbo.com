@@ -7,9 +7,9 @@ const effects = {
   infinity: [290, 40, 0.6],
 } as const
 
-export function useManaSound() {
+export function useManaSound(initiallyEnabled: boolean) {
   const context = useRef<AudioContext | null>(null)
-  const [enabled, setEnabled] = useState(false)
+  const [enabled, setEnabled] = useState(initiallyEnabled)
   useEffect(
     () => () => {
       void context.current?.close()
@@ -18,9 +18,29 @@ export function useManaSound() {
     [],
   )
 
-  function play(effect: keyof typeof effects) {
-    const audio = context.current
-    if (!audio || document.hidden) return
+  function play(effect: keyof typeof effects, audible = enabled) {
+    if (!audible || document.hidden || typeof window.AudioContext === 'undefined') return
+    // 最初のタッチまでオーディオ出力を初期化しない。
+    let audio = context.current
+    if (!audio) {
+      try {
+        audio = new AudioContext()
+        context.current = audio
+      } catch (error) {
+        console.warn('効果音を初期化できません。', error)
+        setEnabled(false)
+        return
+      }
+    }
+    if (audio.state === 'suspended') {
+      void audio.resume().catch((error: unknown) => {
+        if (context.current !== audio) return
+        console.warn('効果音を再生できません。', error)
+        void audio.close()
+        context.current = null
+        setEnabled(false)
+      })
+    }
     const now = audio.currentTime
     const wave = audio.createOscillator()
     const gain = audio.createGain()
@@ -36,23 +56,13 @@ export function useManaSound() {
   }
 
   function toggle() {
-    if (context.current) {
-      void context.current.close()
+    setEnabled(!enabled)
+    if (enabled) {
+      void context.current?.close()
       context.current = null
-      setEnabled(false)
-      return
+    } else {
+      play('tap', true)
     }
-    const audio = new AudioContext()
-    context.current = audio
-    setEnabled(true)
-    void audio.resume().catch((error: unknown) => {
-      if (context.current !== audio) return
-      console.warn('効果音を再生できません。', error)
-      void audio.close()
-      context.current = null
-      setEnabled(false)
-    })
-    play('tap')
   }
   return { enabled, play, toggle }
 }

@@ -16,7 +16,8 @@
 .hero__foreground {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(30rem, auto);
   align-items: center;
   padding-block: clamp(1.25rem, 2vw, 2rem);
 }
@@ -163,7 +164,8 @@
 
 @media (max-width: 767.98px) {
   .hero__foreground {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(25rem, auto);
     padding-block: 1rem 2rem;
   }
 
