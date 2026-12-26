@@ -1,5 +1,6 @@
 import { Button, Card } from 'react-bootstrap'
 import { Trehot } from '../components/Trehot'
+import { WispGame } from '../components/WispGame'
 import { ExternalLink } from '../components/ExternalLink'
 import { HeroWispParade } from '../components/HeroWispParade'
 import { OfficialLinkIcon } from '../components/OfficialLinkIcon'
@@ -32,7 +33,6 @@ export function HomePage({
     .filter((work) => work.featuredOrder !== null)
     .sort((left, right) => (left.featuredOrder ?? 0) - (right.featuredOrder ?? 0))
   const activityAreaById = new Map(activityAreas.map((area) => [area.id, area]))
-  const workBySlug = new Map(works.map((work) => [work.slug, work]))
   const externalLinkById = new Map(externalLinks.map((link) => [link.id, link]))
   const primaryLinks = homeContent.primaryLinks.map(({ linkId, label }) => ({
     link: getRequiredItem(externalLinkById, linkId, `home.primaryLinks.${linkId}`),
@@ -60,8 +60,8 @@ export function HomePage({
                 制作を見る
                 <UiIcon name="arrow-right" width="16" height="16" />
               </Button>
-              <a className="hero__profile" href="/profile/">
-                プロフィール
+              <a className="hero__play" href="#wisp">
+                ウィスプで遊ぶ
               </a>
             </div>
           </div>
@@ -90,65 +90,32 @@ export function HomePage({
         </div>
       </section>
 
-      <section className="section-shell" aria-labelledby="activity-title">
+      <section id="wisp" className="section-shell wisp-section" aria-labelledby="activity-title">
         <div className="container">
-          <div className="section-heading-row section-heading-row--compact">
-            <h2 className="section-title" id="activity-title">
-              つくっているもの
-            </h2>
-          </div>
-          <ul className="activity-card-grid">
-            {homeContent.activities.map((presentation) => {
+          <WispGame works={works} introductions={homeContent.wispWorks} />
+          <nav className="activity-links" aria-label="活動別に見る">
+            {homeContent.activities.map((item) => {
               const area = getRequiredItem(
                 activityAreaById,
-                presentation.areaId,
-                `home.activities.${presentation.areaId}`,
+                item.areaId,
+                `home.activities.${item.areaId}`,
               )
-              const isWorksDestination = presentation.kind === 'works'
-              const href = isWorksDestination
-                ? `/works/?category=${presentation.category}#work-index`
-                : getRequiredUrl(area.url, `activityAreas.${area.id}.url`)
-              const previewWorks = isWorksDestination
-                ? presentation.workSlugs.map((slug) =>
-                    getRequiredItem(
-                      workBySlug,
-                      slug,
-                      `home.activities.${presentation.areaId}.${slug}`,
-                    ),
-                  )
-                : undefined
-              const cardContent = (
-                <>
-                  <ActivityVisual
-                    image={isWorksDestination ? undefined : presentation.image}
-                    works={previewWorks}
-                  />
-                  <span className="activity-card__copy">
-                    <strong>{presentation.label}</strong>
-                    {!isWorksDestination && <span>{presentation.destinationLabel}</span>}
-                  </span>
-                </>
-              )
-
-              return (
-                <li
-                  key={presentation.areaId}
-                  data-size={previewWorks?.length === 3 ? 'wide' : 'standard'}
+              return item.kind === 'works' ? (
+                <a key={item.areaId} href={`/works/?category=${item.category}#work-index`}>
+                  {item.label}
+                  <UiIcon name="arrow-right" width="16" height="16" />
+                </a>
+              ) : (
+                <ExternalLink
+                  key={item.areaId}
+                  href={getRequiredUrl(area.url, `activityAreas.${area.id}.url`)}
                 >
-                  {isWorksDestination ? (
-                    <Card as="a" className="activity-card" href={href}>
-                      {cardContent}
-                      <UiIcon name="arrow-right" width="18" height="18" />
-                    </Card>
-                  ) : (
-                    <Card as={ExternalLink} className="activity-card" href={href}>
-                      {cardContent}
-                    </Card>
-                  )}
-                </li>
+                  <img src={item.image} alt="" loading="lazy" width="22" height="22" />
+                  {item.label} <span>{item.destinationLabel}</span>
+                </ExternalLink>
               )
             })}
-          </ul>
+          </nav>
         </div>
       </section>
 
@@ -192,35 +159,4 @@ function getRequiredUrl(url: string | undefined, path: string): string {
     throw new Error(`URLが見つかりません: ${path}`)
   }
   return url
-}
-
-interface ActivityVisualProps {
-  readonly image?: string
-  readonly works?: readonly Work[]
-}
-
-function ActivityVisual({ image, works: previewWorks }: ActivityVisualProps) {
-  return (
-    <span className="activity-card__visual" aria-hidden="true">
-      {image ? (
-        <img src={image} alt="" width="1280" height="800" loading="lazy" decoding="async" />
-      ) : (
-        <span className="activity-card__mosaic">
-          {previewWorks?.map((work) =>
-            work.heroMedia ? (
-              <img
-                src={work.heroMedia.url}
-                alt=""
-                width="16"
-                height="10"
-                loading="lazy"
-                decoding="async"
-                key={work.id}
-              />
-            ) : null,
-          )}
-        </span>
-      )}
-    </span>
-  )
 }

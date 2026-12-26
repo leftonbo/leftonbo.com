@@ -10,7 +10,10 @@ const workArticles = import.meta.glob<Work>(['./works/*.ts', '!./works/*.test.ts
   import: 'default',
 })
 const localWorkImages = import.meta.glob('../../public/images/works/**/*.webp')
-const localContentImages = import.meta.glob('../../public/images/**/*.webp')
+const localContentImages = import.meta.glob([
+  '../../public/images/**/*.webp',
+  '../../public/icons/links/*.svg',
+])
 const localVideos = import.meta.glob('../../public/videos/**/*.{mp4,vtt}', { query: '?url' })
 
 const canonicalContent: CanonicalContent = {
@@ -30,15 +33,20 @@ describe('コンテンツの整合性', () => {
     expect(collectContentValidationIssues()).toEqual([])
   })
 
-  it('ホーム設定の参照切れとカテゴリ不一致を検出する', () => {
+  it('ホームの活動・ウィスプの作品・公式リンクの参照切れを検出する', () => {
     const sourceActivity = homeContent.activities.find((activity) => activity.kind === 'works')
     const sourceLink = homeContent.primaryLinks[0]
     if (!sourceActivity || !sourceLink) throw new Error('検証元のホーム設定がありません。')
 
     const invalidHome = {
       ...homeContent,
+      wispWorks: {
+        ...homeContent.wispWorks,
+        coal: { ...homeContent.wispWorks.coal, slug: 'missing-work' },
+        candy: homeContent.wispWorks.medal,
+      },
       activities: [
-        { ...sourceActivity, areaId: 'missing-area', workSlugs: ['missing-work'] },
+        { ...sourceActivity, areaId: 'missing-area' },
         { ...sourceActivity, areaId: 'duplicate-area', category: 'game' },
         { ...sourceActivity, areaId: 'duplicate-area' },
       ],
@@ -53,13 +61,13 @@ describe('コンテンツの整合性', () => {
           message: '参照先の活動領域が見つかりません: missing-area',
         },
         {
-          path: 'home.activities[0].workSlugs[0]',
+          path: 'home.wispWorks.coal.slug',
           message: '参照先の作品が見つかりません: missing-work',
         },
         { path: 'home.activities.areaId', message: '重複しています: duplicate-area' },
         {
-          path: 'home.activities[1].workSlugs[0]',
-          message: '作品カテゴリが一致しません: vrchat-world',
+          path: 'home.wispWorks',
+          message: `重複しています: ${homeContent.wispWorks.medal.slug}`,
         },
         {
           path: 'home.primaryLinks[0].linkId',

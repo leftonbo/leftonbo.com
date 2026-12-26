@@ -107,11 +107,10 @@ slugに使える文字は英小文字、数字、ハイフンです。コマン�
 
 ホームの代表作は、作品の`featuredOrder`で決まります。数値は1から始め、ほかの作品と重複させません。
 
-「つくっているもの」の活動カードは`src/content/home.ts`の`activities`で管理します。
+「つくっているもの」は`src/content/home.ts`で管理します。
 
-- 作品カードは`kind: 'works'`とし、活動領域の`areaId`、カテゴリ、表示する`workSlugs`を指定します。
-- 作品カードのリンク先はカテゴリ別の一覧です。`workSlugs`はカードに並べる画像を選ぶために使います。
-- 外部カードは`kind: 'external'`とし、`areaId`、案内文、画像を指定します。URLは対応する活動領域から取得されます。
+- `wispWorks`に石炭、マシュマロ、おばけ、メダルで紹介する作品の`slug`と短い紹介文`hint`を指定します。4作品のタイトルと画像は作品データから取得します。
+- ゲームを遊ばなくても移動できるリンクは`activities`で管理します。`kind: 'works'`にはカテゴリを、`kind: 'external'`には案内文と画像を指定します。外部URLは対応する活動領域の`areaId`から取得します。
 
 ホーム下部の公式リンクは`primaryLinks`へ`linkId`と短い表示名を追加します。存在しない活動領域、作品、公式リンクを指定すると、コンテンツ検証が失敗します。
 
@@ -129,6 +128,6 @@ npm run test:run -- src/content/content.test.ts
 npm run check
 ```
 
-エラーには`works[0].summary`や`home.activities[1].workSlugs[0]`のような場所が表示されます。該当する作品またはホーム設定を直し、すべて成功するまで公開用コミットへ含めません。
+エラーには`works[0].summary`や`home.wispWorks.coal.slug`のような場所が表示されます。該当する作品またはホーム設定を直し、すべて成功するまで公開用コミットへ含めません。
 
 最終更新日: 2026-08-24

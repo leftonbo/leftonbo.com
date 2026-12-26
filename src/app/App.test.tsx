@@ -21,6 +21,7 @@ describe('App routes', () => {
       'section-heading-row__action',
     )
     expect(screen.getByRole('heading', { name: 'つくっているもの' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ウィスプで遊ぶ' })).toHaveAttribute('href', '#wisp')
     expect(screen.queryByText('Official portal & portfolio')).not.toBeInTheDocument()
     expect(
       screen.queryByText('公開できる制作と活動を、一か所からたどれるポータルです。'),
