@@ -217,7 +217,6 @@
   .hero + .section-shell .work-card h3 {
     font-size: clamp(0.9rem, 3.8vw, 1.08rem);
     margin: 0;
-    text-wrap: balance;
   }
 }
 

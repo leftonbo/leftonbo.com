@@ -35,20 +35,7 @@ export function WorkCard({ work, heading: Heading = 'h3' }: WorkCardProps) {
             {work.period ? <li>{work.period}</li> : null}
             {work.role !== 'pending-confirmation' ? <li>{roleLabels[work.role]}</li> : null}
           </ul>
-          <Heading>
-            {work.title
-              .split(/([ァ-ヺー]{4,})/u)
-              .filter(Boolean)
-              .map((part, index, parts) =>
-                parts.length === 1 ? (
-                  part
-                ) : (
-                  <span key={index} className="work-card__word">
-                    {part}
-                  </span>
-                ),
-              )}
-          </Heading>
+          <Heading>{work.title}</Heading>
           <p>{work.summary}</p>
         </Card.Body>
       </a>
