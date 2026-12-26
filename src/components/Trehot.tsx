@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
+import { useRepeatPress } from './useRepeatPress'
 import type { TrehotScene } from './trehot-scene'
 
-const poses = {
-  look: { next: 'wave', description: 'こちらを見ている' },
-  wave: { next: 'bow', description: '両手を上げて笑っている' },
-  bow: { next: 'sparkle', description: '目を閉じておじぎしている' },
-  sparkle: { next: 'look', description: '目を星の形に輝かせている' },
-} as const
 const art = '/images/trehot.svg'
-export type TrehotPose = keyof typeof poses
+export type TrehotPose = 'look' | 'touch' | 'sparkle' | 'dizzy'
 
-export function Trehot() {
-  const [pose, setPose] = useState<TrehotPose>('look')
+type TrehotProps = {
+  pose: TrehotPose
+  hint: string
+  onTap: () => void
+  children?: ReactNode
+}
+
+export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
   const [look, setLook] = useState({ x: 0, y: 0 })
+  const press = useRepeatPress(onTap, 145)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [scene, setScene] = useState<TrehotScene>()
 
@@ -65,13 +67,14 @@ export function Trehot() {
   }
 
   return (
-    <>
+    <div className="trehot-stage" data-pose={pose}>
       <button
         className="trehot"
         type="button"
         onPointerMove={followPointer}
         onPointerLeave={() => setLook({ x: 0, y: 0 })}
-        onClick={() => setPose((current) => poses[current].next)}
+        {...press}
+        disabled={pose === 'dizzy'}
       >
         <svg
           viewBox="-410 -412 820 760"
@@ -81,17 +84,6 @@ export function Trehot() {
           aria-hidden="true"
         >
           <ellipse cx="0" cy="307" rx="126" ry="14" fill="currentColor" opacity=".12" />
-          <g className="trehot__trail">
-            <path
-              d="M-392 99 C-260 309 436 -154 354 -204 C284 -246 258 -44 386 -99"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeDasharray="11 16"
-            />
-            <use href={art + '#diamond'} transform="translate(-316 -79) rotate(-16) scale(.74)" />
-            <use href={art + '#diamond'} transform="translate(220 -247) rotate(15) scale(.95)" />
-            <use href={art + '#diamond'} transform="translate(307 173) rotate(12) scale(.49)" />
-          </g>
           <g className="trehot__pose" data-pose={pose} visibility={scene ? 'hidden' : 'visible'}>
             <use href={art + '#wing'} transform="translate(-139 55) rotate(189) scale(.94)" />
             <use href={art + '#wing'} transform="translate(-157 132) rotate(170) scale(.78)" />
@@ -107,16 +99,25 @@ export function Trehot() {
               <use href={art + '#face'} />
               <g transform={pose === 'look' ? `translate(${look.x} ${look.y})` : undefined}>
                 {pose === 'look' && <use href={art + '#eyes'} />}
-                {pose === 'wave' && (
-                  <use href={art + '#eyes-closed'} transform="translate(0 -132) scale(1 -1)" />
+                {pose === 'touch' && (
+                  <path
+                    d="M-74 -93L-28 -63L-74 -33M74 -93L28 -63L74 -33"
+                    stroke="#2c1d29"
+                    strokeWidth="11"
+                  />
                 )}
-                {pose === 'bow' && <use href={art + '#eyes-closed'} />}
+                {pose === 'dizzy' &&
+                  [-49, 49].map((x) => (
+                    <path
+                      key={x}
+                      transform={`translate(${x} -63)`}
+                      d="M0 0c0 -14 18 -8 14 5c-7 23 -41 8 -34 -17c10 -35 66 -19 51 24C23 34 -16 46 -34 15"
+                      stroke="#2c1d29"
+                      strokeWidth="8"
+                    />
+                  ))}
                 {pose === 'sparkle' && <use href={art + '#star-eyes'} />}
-                {pose === 'bow' ? (
-                  <use href={art + '#mouth'} y="-12" />
-                ) : (
-                  <use href={art + '#mouth-open'} transform="translate(0 -14) scale(.72 .5)" />
-                )}
+                <use href={art + '#mouth'} y="-12" />
               </g>
             </g>
             <use href={art + '#button'} y="47" />
@@ -129,11 +130,10 @@ export function Trehot() {
           </g>
         </svg>
         <canvas className="trehot__model" ref={canvas} hidden={!scene} aria-hidden="true" />
-        <span className="trehot__hint">トレホットにタッチ</span>
+        <span className="trehot__hint">{hint}</span>
       </button>
-      <span className="visually-hidden" role="status">
-        トレホットが{poses[pose].description}
-      </span>
-    </>
+      {children}
+      {pose === 'dizzy' && <span className="visually-hidden">トレホットが目を回して倒れた</span>}
+    </div>
   )
 }

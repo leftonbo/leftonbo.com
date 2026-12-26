@@ -1,0 +1,340 @@
+.trehot-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  width: min(100%, 29rem);
+  justify-self: center;
+}
+
+.trehot-stage[data-pose='dizzy']::before,
+.trehot-stage[data-pose='dizzy']::after {
+  position: absolute;
+  inset: 12%;
+  content: '';
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  animation: mana-burst 900ms ease-out;
+}
+
+.trehot-stage[data-pose='dizzy']::before {
+  background: radial-gradient(
+    closest-side,
+    var(--color-flame-pale),
+    var(--color-spark) 45%,
+    transparent 100%
+  );
+}
+
+.trehot-stage[data-pose='dizzy']::after {
+  background: repeating-conic-gradient(
+    transparent 0deg 13deg,
+    var(--color-spark) 14deg 16deg,
+    transparent 17deg 20deg
+  );
+  mask-image: radial-gradient(closest-side, transparent 50%, #000 72%, transparent);
+}
+
+@keyframes mana-burst {
+  from {
+    transform: scale(0.15);
+    opacity: 0.95;
+  }
+  32% {
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.mana {
+  width: 100%;
+  max-width: 33rem;
+  align-self: start;
+  justify-self: center;
+  min-width: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.mana button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-weight: 700;
+  min-height: 2.75rem;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mana-icon {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+}
+
+.mana__bar,
+.mana__bar button,
+.mana__total,
+.mana__items li,
+.mana__buy,
+.mana__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mana__bar {
+  color: var(--color-inverse-muted);
+  justify-content: space-between;
+}
+
+.mana__bar button:hover,
+.mana__bar button:focus-visible,
+.mana__total span {
+  color: var(--color-spark);
+}
+.mana__total {
+  padding-block: 0.2rem;
+  gap: 0.4rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mana__total > svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.mana__total strong {
+  font: normal clamp(1.6rem, 3vw, 2.6rem)/1.3 var(--font-display);
+}
+.mana__total b {
+  margin-left: auto;
+  font-size: 0.9em;
+}
+.mana__guide,
+.mana__finish {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 0.89em;
+  color: var(--color-inverse-muted);
+}
+.mana__finish {
+  color: var(--color-spark);
+  font-size: 1rem;
+}
+.mana__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mana__items li {
+  border-top: 1px solid var(--color-inverse-line);
+  padding: 0.38rem 0;
+  min-height: 4.1rem;
+}
+.mana__items li > .mana-icon {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+}
+.mana__name {
+  flex: 1;
+  min-width: 0;
+}
+.mana__name strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.mana__name a,
+.mana__name small,
+.mana__quantity span {
+  display: block;
+  font-size: 0.82em;
+  color: var(--color-inverse-muted);
+}
+.mana__name a {
+  color: var(--color-spark);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-block: 0.2rem;
+}
+.mana__name a:hover {
+  color: var(--color-flame-pale);
+}
+.mana__quantity {
+  text-align: right;
+}
+.mana .mana__buy,
+.mana .mana__action {
+  min-width: 7.5rem;
+  padding: 0.28rem 0.55rem;
+  background: var(--color-spark);
+  border-radius: 0.6rem;
+  color: var(--color-night);
+  box-shadow: 0 0.2rem 0 var(--color-hood);
+}
+.mana__buy {
+  justify-content: center;
+  gap: 0.2rem;
+}
+.mana__buy span {
+  margin-inline-start: auto;
+}
+.mana .mana__buy:disabled {
+  color: var(--color-inverse-muted);
+  background: var(--color-plum);
+  box-shadow: inset 0 0 0 1px var(--color-inverse-line);
+}
+
+.mana__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mana__controls,
+.mana__items + .mana__action {
+  margin-top: 0.6rem;
+}
+.mana .mana__action {
+  flex: 1;
+  padding-block: 0.5rem;
+}
+.mana .mana__prestige {
+  background: var(--color-inverse-accent);
+}
+.mana__action small {
+  display: block;
+  font-size: 0.82em;
+}
+.mana :is(.mana__buy, .mana__action):enabled:is(:focus-visible, :hover) {
+  background: var(--color-flame-pale);
+}
+.mana :is(.mana__buy, .mana__action):enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+@media (max-width: 991.98px) {
+  .mana {
+    font-size: 0.85rem;
+  }
+  .mana__items li {
+    gap: 0.35rem;
+    min-height: 3.75rem;
+  }
+  .mana__items li > .mana-icon {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+  .mana .mana__buy {
+    min-width: 5.55rem;
+    padding-inline: 0.35rem;
+  }
+  .mana__buy span {
+    display: none;
+  }
+  .mana__name strong {
+    font-size: 0.95em;
+  }
+  .mana__total > svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .trehot-stage {
+    grid-column: 1;
+    width: min(78%, 16rem);
+  }
+  .trehot-stage .trehot {
+    width: 100%;
+    margin-bottom: 0;
+  }
+  .mana {
+    font-size: 0.87rem;
+  }
+  .mana__bar {
+    position: absolute;
+    top: 0.25rem;
+    inset-inline: var(--bs-gutter-x, 0.75rem);
+    pointer-events: none;
+  }
+  .mana__bar button {
+    pointer-events: auto;
+    background: var(--color-night);
+    min-height: 2.2rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.6rem;
+    font-size: 0.88em;
+  }
+  .mana__total {
+    justify-content: center;
+  }
+  .mana__guide,
+  .mana__finish {
+    text-align: center;
+  }
+}
+
+@media (max-width: 359px) {
+  .mana__items li {
+    gap: 0.25rem;
+  }
+  .mana__quantity,
+  .mana__total span {
+    font-size: 0.8em;
+  }
+  .mana__name strong {
+    font-size: 0.85em;
+  }
+  .mana__items li > .mana-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+  .mana__total strong {
+    font-size: 1.3rem;
+  }
+  .mana__total b {
+    font-size: 0.75em;
+  }
+}
+
+.mana-drop {
+  position: absolute;
+  top: 29%;
+  right: 6%;
+  color: var(--color-flame-pale);
+  font: 1.3rem var(--font-display);
+  text-shadow: 0 0.1rem 0.2rem var(--color-plum);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mana-drop {
+    animation: mana-rise 320ms ease-out both;
+  }
+  @keyframes mana-rise {
+    from {
+      opacity: 0.7;
+      transform: translate(-0.6rem, 0.85rem) scale(0.8);
+    }
+    50% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(0.4rem, -1.4rem);
+    }
+  }
+}
+@media (max-width: 767.98px) {
+  .mana-drop {
+    right: 0;
+    font-size: 0.98rem;
+  }
+}

@@ -45,43 +45,29 @@ describe('App routes', () => {
     expect(screen.queryAllByText(label)).toHaveLength(0)
   })
 
-  it('pauses and resumes the decorative wisp parade', async () => {
-    const user = userEvent.setup()
-    const { container } = render(<App pathname="/" />)
-    const control = screen.getByRole('button', { name: '火の玉のアニメーションを停止' })
-
-    expect(control).toHaveAttribute('aria-pressed', 'false')
-    expect(container.querySelector('.hero-wisps__stage')).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelectorAll('.hero-wisp')).toHaveLength(8)
-
-    await user.click(control)
-    expect(screen.getByRole('button', { name: '火の玉のアニメーションを再生' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(container.querySelector('.hero-wisps')).toHaveClass('hero-wisps--paused')
-
-    await user.click(screen.getByRole('button', { name: '火の玉のアニメーションを再生' }))
-    expect(screen.getByRole('button', { name: '火の玉のアニメーションを停止' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
-    expect(container.querySelector('.hero-wisps')).not.toHaveClass('hero-wisps--paused')
-  })
-
-  it('クリックとキーボードでトレホットの表情を順に変えられる', async () => {
+  it('トレホットに触れたときだけゲームを開き、次の仲間までを表示する', async () => {
     const user = userEvent.setup()
     render(<App pathname="/" />)
     const trehot = screen.getByRole('button', { name: 'トレホットにタッチ' })
-    const status = screen.getByRole('status')
+    expect(screen.queryByText('妖精')).not.toBeInTheDocument()
     await user.click(trehot)
-    expect(status).toHaveTextContent('笑っている')
-    await user.keyboard('{Enter}')
-    expect(status).toHaveTextContent('おじぎしている')
-    await user.keyboard(' ')
-    expect(status).toHaveTextContent('星の形')
+    expect(screen.getByLabelText('マナ 1')).toBeVisible()
+    expect(screen.queryByText('クリスタル魚')).not.toBeInTheDocument()
+    const fairy = screen.getByRole('button', { name: /妖精を呼ぶ/ })
+    expect(fairy).toBeDisabled()
+    await user.keyboard('{Enter} ')
+    expect(screen.getByLabelText('マナ 3')).toBeVisible()
+    for (let i = 0; i < 12 && fairy.hasAttribute('disabled'); i++) await user.click(trehot)
+    await user.click(fairy)
+    const game = within(screen.getByRole('group', { name: 'トレホットのマナ集め' }))
+    expect(game.getByRole('link', { name: /Infiroad/ })).toHaveAttribute('href', '/works/infiroad/')
+    expect(screen.getByText('クリスタル魚')).toBeVisible()
+    expect(screen.queryByText('黒おばけ')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /自己紹介に戻る/ }))
+    expect(screen.queryByText('妖精')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /LefTonbo/ })).toBeVisible()
     await user.click(trehot)
-    expect(status).toHaveTextContent('こちらを見ている')
+    expect(screen.getByText('クリスタル魚')).toBeVisible()
   })
 
   it('renders the profile without an activity policy section', () => {

@@ -1,7 +1,6 @@
 import { Button, Card } from 'react-bootstrap'
-import { Trehot } from '../components/Trehot'
+import { ManaHero } from '../components/ManaHero'
 import { ExternalLink } from '../components/ExternalLink'
-import { HeroWispParade } from '../components/HeroWispParade'
 import { OfficialLinkIcon } from '../components/OfficialLinkIcon'
 import { UiIcon } from '../components/UiIcon'
 import { WorkCard } from '../components/WorkCard'
@@ -41,33 +40,29 @@ export function HomePage({
 
   return (
     <>
-      <section className="hero">
-        <HeroWispParade />
-        <div className="container hero__foreground">
-          <div className="hero__content">
-            <h1>
-              <span>{profile.name}</span>
-              <small>{profile.reading}</small>
-            </h1>
-            <p className="hero__tagline">{profile.tagline}</p>
-            <div className="hero__introduction">
-              {homeContent.introduction.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="hero__actions">
-              <Button role="link" variant="hero-primary" className="action-link" href="/works/">
-                制作を見る
-                <UiIcon name="arrow-right" width="16" height="16" />
-              </Button>
-              <a className="hero__profile" href="/profile/">
-                プロフィール
-              </a>
-            </div>
+      <ManaHero works={entranceWorks}>
+        <div className="hero__content">
+          <h1>
+            <span>{profile.name}</span>
+            <small>{profile.reading}</small>
+          </h1>
+          <p className="hero__tagline">{profile.tagline}</p>
+          <div className="hero__introduction">
+            {homeContent.introduction.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
-          <Trehot />
+          <div className="hero__actions">
+            <Button role="link" variant="hero-primary" className="action-link" href="/works/">
+              制作を見る
+              <UiIcon name="arrow-right" width="16" height="16" />
+            </Button>
+            <a className="hero__profile" href="/profile/">
+              プロフィール
+            </a>
+          </div>
         </div>
-      </section>
+      </ManaHero>
 
       <section className="section-shell section-shell--surface" aria-labelledby="entrance-title">
         <div className="container">

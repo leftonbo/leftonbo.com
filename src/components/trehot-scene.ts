@@ -48,7 +48,9 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   let lastTime = 0
 
   function draw(time: number) {
-    const step = reduced.matches ? 1 : 1 - Math.exp(-(time - lastTime) / 75)
+    const step = reduced.matches
+      ? 1
+      : 1 - Math.exp(-(time - lastTime) / (pose === 'dizzy' ? 165 : 75))
     lastTime = time
     let moving = false
     function approach(value: number, target: number) {
@@ -58,17 +60,17 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
     }
     yaw = approach(yaw, targetYaw)
     pitch = approach(pitch, targetPitch)
-    tilt = approach(tilt, pose === 'wave' ? 0.13 : pose === 'bow' ? 0 : -0.07)
-    raise = approach(raise, pose === 'wave' ? 1 : pose === 'sparkle' ? 0.42 : 0)
+    tilt = approach(tilt, pose === 'dizzy' ? 1.53 : pose === 'touch' ? 0.12 : -0.07)
+    raise = approach(raise, pose === 'sparkle' ? 1 : pose === 'touch' ? 0.22 : 0)
     pivot.rotation.set(pitch, yaw, tilt, 'YXZ')
-    pivot.position.y = 0.025 * raise - 0.12 * Math.max(0, pitch)
+    pivot.position.y = 0.025 * raise - 0.12 * Math.max(0, pitch) - 0.17 * tilt ** 2
+    pivot.scale.setScalar(1 - Math.abs(tilt) * 0.12)
     const weights: Record<string, number> = {
       Rest: 1 - raise,
       Raise: raise,
-      Niko: Number(pose === 'wave'),
-      Close: Number(pose === 'bow'),
+      Hau: Number(pose === 'touch'),
+      GuruGuru: Number(pose === 'dizzy'),
       Kirakira: Number(pose === 'sparkle'),
-      'vrc.v_aa': pose === 'bow' ? 0 : pose === 'wave' ? 0.85 : 0.5,
     }
     for (const mesh of meshes) {
       if (!mesh.morphTargetInfluences) continue
@@ -92,8 +94,8 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   return {
     update(next: TrehotPose, x: number, y: number) {
       pose = next
-      targetYaw = pose === 'bow' ? 0 : x * 0.025 - 0.2
-      targetPitch = pose === 'bow' ? 0.43 : y * 0.02
+      targetYaw = pose === 'dizzy' ? 0 : x * 0.025 - 0.2
+      targetPitch = pose === 'dizzy' ? 0 : y * 0.02
       if (!frame) {
         lastTime = performance.now()
         frame = requestAnimationFrame(draw)
