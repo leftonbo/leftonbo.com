@@ -18,7 +18,7 @@ export default {
   vketExhibition: {
     world: {
       name: 'VOLTAGER - EX-Volcano',
-      url: null,
+      url: 'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info',
     },
   },
   heroMedia: {
@@ -42,7 +42,13 @@ export default {
       url: 'https://vket.com/2026Summer/exhibitor/1779',
       kind: 'third-party-public',
       role: 'catalog',
-      verifiedAt: CONTENT_VERIFIED_AT,
+      verifiedAt: '2026-12-27',
+    },
+    {
+      label: 'VOLTAGER - EX-Volcano 出展一覧',
+      url: 'https://vket.com/2026Summer/catalog/27?world_id=44',
+      kind: 'third-party-public',
+      verifiedAt: '2026-12-27',
     },
     {
       label: 'LefTonboによる出展告知',
@@ -52,11 +58,11 @@ export default {
       verifiedAt: CONTENT_VERIFIED_AT,
     },
   ],
-  verifiedAt: CONTENT_VERIFIED_AT,
+  verifiedAt: '2026-12-27',
   factsPending: [
     {
       field: 'link-availability',
-      note: '展示ワールドのPublic Linkは未公開。公開後に追記する。カタログと本人告知の公開状態もサイト公開前に再確認する。',
+      note: '本人告知の公開状態をサイト公開前に再確認する。',
     },
   ],
 } satisfies Work

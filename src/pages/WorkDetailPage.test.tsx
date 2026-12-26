@@ -190,15 +190,26 @@ describe('WorkDetailPage', () => {
     expect(screen.getByText('2023年12月2日')).toHaveAttribute('datetime', '2023-12-02')
   })
 
-  it('shows an unlinked pending world for Vket 2026 Summer', () => {
+  it('夏の出展からEX-Volcanoの公開ワールドへ案内する', () => {
     render(<WorkDetailPage work={getWork('vket-2026-summer')} works={works} />)
+    expect(screen.getByRole('link', { name: /VOLTAGER - EX-Volcano/ })).toHaveAttribute(
+      'href',
+      'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info',
+    )
+    expect(screen.queryByText('Public Link 未公開')).not.toBeInTheDocument()
+  })
+
+  it('冬は出展カタログだけにリンクし、展示ワールドは未公開と示す', () => {
+    render(<WorkDetailPage work={getWork('vket-2026-winter')} works={works} />)
+    expect(screen.getByRole('link', { name: /Vket出展者ページを見る/ })).toHaveAttribute(
+      'href',
+      'https://vket.com/2026Winter/exhibitor/2481',
+    )
 
     const worldRow = screen.getByText('出展ワールド').closest('div')
     if (!worldRow) throw new Error('出展ワールド行がありません。')
 
-    expect(
-      within(worldRow).getByText('VOLTAGER - EX-Volcano', { exact: false }),
-    ).toBeInTheDocument()
+    expect(within(worldRow).getByText('くらい広場', { exact: false })).toBeInTheDocument()
     expect(within(worldRow).getByText('Public Link 未公開')).toBeInTheDocument()
     expect(within(worldRow).queryByRole('link')).not.toBeInTheDocument()
   })
