@@ -49,10 +49,6 @@ export function ProfilePage({ profile, activityAreas, externalLinks }: ProfilePa
             <h2 className="section-title" id="profile-history-title">
               活動の歩み
             </h2>
-            <p className="section-lead">
-              Tonyu
-              Systemで始めたゲーム制作から、Unity、VRChatワールド制作へと活動の場所を広げてきました。
-            </p>
           </div>
           <ol className="profile-timeline">
             {profile.history.map((entry) => (
