@@ -11,6 +11,7 @@ export const roleLabels: Record<WorkRole, string> = {
   'self-produced': '自主制作',
   'model-creator': 'モデル制作',
   collaborator: '委託・共同制作',
+  'production-support': '制作協力',
   'programming-support': 'Programming Support',
   'pending-confirmation': '担当範囲を確認中',
   exhibitor: 'イベント出展',

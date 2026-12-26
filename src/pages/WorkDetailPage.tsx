@@ -40,23 +40,25 @@ export function WorkDetailPage({ work, works }: WorkDetailPageProps) {
           </ol>
         </nav>
         <header className="work-detail__hero">
-          <div
-            className={`work-detail__visual${headerMedia ? '' : ' work-detail__visual--fallback'}`}
-          >
-            {headerMedia ? (
-              <img
-                src={headerMedia.url}
-                alt={headerMedia.alt}
-                width="16"
-                height="10"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-              />
-            ) : (
-              <WorkMark category={work.category} />
-            )}
-          </div>
+          {headerMedia || !eventPostSource ? (
+            <div
+              className={`work-detail__visual${headerMedia ? '' : ' work-detail__visual--fallback'}`}
+            >
+              {headerMedia ? (
+                <img
+                  src={headerMedia.url}
+                  alt={headerMedia.alt}
+                  width="16"
+                  height="10"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              ) : (
+                <WorkMark category={work.category} />
+              )}
+            </div>
+          ) : null}
           <div className="work-detail__title">
             <h1>{work.title}</h1>
             <p>{work.summary}</p>

@@ -56,6 +56,7 @@ export const workRoles = [
   'self-produced',
   'model-creator',
   'collaborator',
+  'production-support',
   'programming-support',
   'pending-confirmation',
   'exhibitor',

@@ -214,10 +214,7 @@ describe('WorkDetailPage', () => {
       'href',
       'https://x.com/LefTonbo/status/2129079529910218995',
     )
-    expect(screen.getByRole('link', { name: /GameVketの展示告知/ })).toHaveAttribute(
-      'href',
-      'https://x.com/pika1102_/status/2133895028728816119',
-    )
+    expect(screen.queryByText(/GameVket/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Vket出展者ページを見る/ })).toHaveAttribute(
       'href',
       'https://vket.com/2026Winter/exhibitor/2481',
@@ -229,6 +226,22 @@ describe('WorkDetailPage', () => {
     expect(within(worldRow).getByText('くらい広場', { exact: false })).toBeInTheDocument()
     expect(within(worldRow).getByText('Public Link 未公開')).toBeInTheDocument()
     expect(within(worldRow).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('VketRealの展示版はでかプチームへの制作協力として紹介する', () => {
+    const work = { ...getWork('vket-real-2026-winter'), heroMedia: null }
+    const { container } = render(<WorkDetailPage work={work} works={works} />)
+    expect(container.querySelector('.work-detail__visual')).not.toBeInTheDocument()
+    expect(screen.getByText('制作協力')).toBeInTheDocument()
+    expect(screen.queryByText('出展ワールド')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /GameVketの展示告知/ })).toHaveAttribute(
+      'href',
+      'https://x.com/pika1102_/status/2133895028728816119',
+    )
+    expect(screen.getByRole('link', { name: /開催時の投稿をXで見る/ })).toHaveAttribute(
+      'href',
+      'https://x.com/LefTonbo/status/2134169321018700051',
+    )
   })
 
   it('shows only the world for Vket 2022 Summer', () => {

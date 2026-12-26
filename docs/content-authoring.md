@@ -63,6 +63,7 @@ slugに使える文字は英小文字、数字、ハイフンです。コマン�
 | `collaborator`         | 委託・共同制作     |
 | `programming-support`  | プログラミング支援 |
 | `exhibitor`            | 出展者             |
+| `production-support`   | 制作協力           |
 | `pending-confirmation` | 役割を確認中       |
 
 ## 画像は作品専用ディレクトリへ置く
