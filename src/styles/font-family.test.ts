@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import tokensCss from './tokens.css?raw'
 
 describe('font family tokens', () => {
-  it('uses the shared Noto Sans JP stack for all site text', () => {
-    expect(tokensCss).toMatch(
-      /--font-sans:\s*'Noto Sans JP Variable',\s*'Noto Sans JP',\s*sans-serif;/,
-    )
-    expect(tokensCss).toMatch(/--font-display:\s*var\(--font-sans\);/)
+  it('題字には専用書体を使い、数値は本文と同じ書体で表示する', () => {
+    expect(tokensCss).toMatch(/--font-sans:\s*var\(--bs-font-sans-serif\);/)
+    expect(tokensCss).toMatch(/--font-display:\s*'RocknRoll One',\s*var\(--font-sans\);/)
     expect(tokensCss).toMatch(/--font-data:\s*var\(--font-sans\);/)
   })
 

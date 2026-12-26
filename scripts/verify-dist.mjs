@@ -113,16 +113,13 @@ async function verifyFontCss() {
     .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
     .map((entry) => resolve(DIST_ASSETS_DIR, entry.name))
   const css = (await Promise.all(cssFiles.map((file) => readFile(file, 'utf8')))).join('\n')
-  const notoFontFaces = css.match(
-    /@font-face\{[^}]*font-family:(?:["']Noto Sans JP Variable["']|Noto Sans JP Variable);[^}]*\}/g,
-  )
-
-  if (!notoFontFaces?.length) {
-    fail('generated CSS does not contain Noto Sans JP Variable font faces')
-  }
-
-  if (notoFontFaces.some((fontFace) => !fontFace.includes('font-display:swap'))) {
-    fail('generated Noto Sans JP CSS must use font-display: swap')
+  const fontFaces = css.match(/@font-face\{[^}]*\}/g) ?? []
+  for (const family of ['M PLUS 2 Variable', 'RocknRoll One']) {
+    const faces = fontFaces.filter((face) => face.includes(family))
+    if (!faces.length) fail(`generated CSS does not contain ${family} font faces`)
+    if (faces.some((face) => !face.includes('font-display:swap'))) {
+      fail(`generated ${family} CSS must use font-display: swap`)
+    }
   }
 
   if (css.includes('font-display:optional')) {

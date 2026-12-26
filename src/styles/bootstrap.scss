@@ -3,14 +3,15 @@ $primary: #3a2931;
 $secondary: #a13f32;
 $body-color: $primary;
 $body-bg: #f7f1f2;
-$font-family-sans-serif: 'Noto Sans JP Variable', 'Noto Sans JP', sans-serif;
+$font-family-sans-serif: 'M PLUS 2 Variable', 'M PLUS 2', sans-serif;
 $line-height-base: 1.8;
 $link-color: $secondary;
 $link-hover-color: #782d27;
 $border-color: #d5bfbe;
 $border-radius: 0.75rem;
 $border-radius-lg: 1.25rem;
-$headings-font-weight: 700;
+$headings-font-family: var(--font-display);
+$headings-font-weight: 400;
 $headings-line-height: 1.25;
 $headings-color: $primary;
 $btn-padding-y: 0.6rem;
@@ -48,7 +49,6 @@ $nav-link-font-weight: 700;
 }
 
 .btn-hero-primary,
-.btn-hero-secondary,
 .btn-hero-control {
   --bs-btn-focus-shadow-rgb: 246, 173, 85;
 }
