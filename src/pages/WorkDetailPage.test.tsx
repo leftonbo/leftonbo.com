@@ -199,8 +199,25 @@ describe('WorkDetailPage', () => {
     expect(screen.queryByText('Public Link 未公開')).not.toBeInTheDocument()
   })
 
-  it('冬は出展カタログだけにリンクし、展示ワールドは未公開と示す', () => {
+  it('Obake Grabs Youから本人確認済みのワールドを開ける', () => {
+    render(<WorkDetailPage work={getWork('obake-grabs-you')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatでワールドを開く' })).toHaveAttribute(
+      'href',
+      'https://vrchat.com/home/launch?worldId=wrld_ac956402-b79c-497b-881a-2bea76be0020',
+    )
+    expect(screen.getByText(/Ghost Licks You.*Ghost Bites You/)).toBeInTheDocument()
+  })
+
+  it('冬の個人出展とGameVketの展示を区別し、展示ワールドは未公開と示す', () => {
     render(<WorkDetailPage work={getWork('vket-2026-winter')} works={works} />)
+    expect(screen.getByRole('link', { name: /開催時の投稿をXで見る/ })).toHaveAttribute(
+      'href',
+      'https://x.com/LefTonbo/status/2129079529910218995',
+    )
+    expect(screen.getByRole('link', { name: /GameVketの展示告知/ })).toHaveAttribute(
+      'href',
+      'https://x.com/pika1102_/status/2133895028728816119',
+    )
     expect(screen.getByRole('link', { name: /Vket出展者ページを見る/ })).toHaveAttribute(
       'href',
       'https://vket.com/2026Winter/exhibitor/2481',
