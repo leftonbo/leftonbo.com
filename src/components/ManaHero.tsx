@@ -4,11 +4,11 @@ import { Trehot, type TrehotPose } from './Trehot'
 import { ManaIcon } from './ManaIcon'
 import {
   buyAll,
-  canPrestige,
   costLimit,
   formatAmount,
   formatMultiplier,
   formatRate,
+  manaUntilPrestige,
   prestige,
   prestigeLabel,
   price,
@@ -98,7 +98,10 @@ export function ManaHero({ works, children }: Props) {
   const pose = active && cleared ? 'dizzy' : face
   const hint = !active ? 'トレホットにタッチ' : cleared ? 'ぐるぐる……' : 'タッチ・長押しでためる'
   const completeSet = game.unlocked === upgrades.length
-  const prestigeReady = canPrestige(game)
+  const remaining = manaUntilPrestige(game)
+  const prestigeReady = remaining === 0
+  // 周回後は必ず倍率が上がるので、保存済みの倍率から解禁履歴を復元できる。
+  const showPrestige = prestigeReady || game.multiplier > 1 || cleared
   return (
     <section className="hero" ref={hero}>
       <div className="container hero__foreground">
@@ -161,9 +164,19 @@ export function ManaHero({ works, children }: Props) {
             </div>
             <div className="mana__toolbar">
               {cleared ? (
-                <p role="status" className="mana__finish">
-                  トレホットが目を回しちゃった！
-                </p>
+                <div className="mana__finish">
+                  <span role="status">トレホットが目を回しちゃった！</span>
+                  <button
+                    type="button"
+                    className="mana__replay"
+                    onClick={() => {
+                      setGame(startGame())
+                      window.requestAnimationFrame(returnToTrehot)
+                    }}
+                  >
+                    もう一度遊ぶ
+                  </button>
+                </div>
               ) : (
                 <p className="mana__guide" role="status">
                   {game.multiplier > 1 ? (
@@ -251,7 +264,7 @@ export function ManaHero({ works, children }: Props) {
                 )
               })}
             </ol>
-            {(completeSet || prestigeReady || cleared) && (
+            {(completeSet || showPrestige) && (
               <div className="mana__controls">
                 {completeSet && (
                   <MaxButton
@@ -259,23 +272,16 @@ export function ManaHero({ works, children }: Props) {
                     maxed={game.items.every((_, i) => price(game, i) > costLimit)}
                   />
                 )}
-                {cleared && (
-                  <button
-                    type="button"
-                    className="mana__action mana__replay"
-                    onClick={() => {
-                      setGame(startGame())
-                      window.requestAnimationFrame(returnToTrehot)
-                    }}
-                  >
-                    もう一度遊ぶ
-                  </button>
-                )}
-                {prestigeReady && (
+                {showPrestige && (
                   <button
                     type="button"
                     className="mana__action mana__prestige"
-                    title="所持マナとアイテムをリセットして全アイテム倍率を上げる"
+                    disabled={!prestigeReady}
+                    title={
+                      prestigeReady
+                        ? '所持マナとアイテムをリセットして全アイテム倍率を上げる'
+                        : undefined
+                    }
                     onClick={() => {
                       setGame(prestige)
                       hero.current?.querySelector<HTMLButtonElement>('button.trehot')?.focus()
@@ -284,7 +290,21 @@ export function ManaHero({ works, children }: Props) {
                   >
                     プレステージ
                     <small>
-                      全アイテム倍率 <span>{prestigeLabel(game)}</span>
+                      {prestigeReady ? (
+                        <>
+                          全アイテム倍率 <span>{prestigeLabel(game)}</span>
+                        </>
+                      ) : cleared ? (
+                        'Infinity 到達'
+                      ) : remaining === null ? (
+                        '倍率上限'
+                      ) : (
+                        <>
+                          あと <ManaIcon />
+                          {formatAmount(remaining)}
+                          <span className="visually-hidden">マナ</span>
+                        </>
+                      )}
                     </small>
                   </button>
                 )}

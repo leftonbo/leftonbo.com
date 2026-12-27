@@ -3,7 +3,11 @@ import {
   buyAll,
   canPrestige,
   costLimit,
+  formatAmount,
+  formatMultiplier,
+  formatRate,
   goal,
+  manaUntilPrestige,
   nextMultiplier,
   prestige,
   price,
@@ -65,6 +69,37 @@ it('プレステージには周回中の累計による2倍以上の倍率が必
   expect(nextMultiplier(short)).toBeGreaterThan(second.multiplier)
   expect(prestige(short)).toBe(short)
   expect(canPrestige({ ...second, total: 1e10 })).toBe(true)
+})
+
+it('次の倍率までの残量は購入で増えず、必要な累計が上限を超えるときは残量を返さない', () => {
+  const game = { ...startGame(2.5), mana: 100, total: 8_014_581_700 }
+  const more = manaUntilPrestige(game)
+  expect(more).toBe(5)
+  expect(manaUntilPrestige(upgrade(game, 0))).toBe(more)
+  expect(manaUntilPrestige({ ...game, total: game.total + 4.3 })).toBe(1)
+  expect(manaUntilPrestige({ ...game, total: game.total + 4.4 })).toBe(0)
+  expect(manaUntilPrestige(startGame(50_000))).toBeNull()
+})
+
+it('5桁まで桁区切りを入れず、毎秒量と倍率は整数部4桁まで小数を表示する', () => {
+  expect(formatAmount(12345)).toBe('12345')
+  expect(formatAmount(99999)).toBe('99999')
+  expect(formatRate(1234.5)).toBe('1234.5')
+  expect(formatMultiplier(1234.5)).toBe('x1234.5')
+  expect(formatRate(12345.6)).toBe('12345')
+})
+
+it('6桁以上は有効数字4桁で極までの万進表記を使い、その先は指数で表示する', () => {
+  expect(formatAmount(100000)).toBe('10万')
+  expect(formatAmount(123400)).toBe('12.34万')
+  expect(formatAmount(6045000000)).toBe('60.45億')
+  expect(formatAmount(99999999)).toBe('1億')
+  expect(formatRate(9.999e23)).toBe('9999垓')
+  expect(formatAmount(1e24)).toBe('1杼')
+  expect(formatAmount(1.234e48)).toBe('1.234極')
+  expect(formatAmount(1e52)).toBe('1e52')
+  expect(formatAmount(1.7976e308)).toBe('1.798e308')
+  expect(formatAmount(goal)).toBe('∞')
 })
 
 it('MAXの表示と支払いが一致し、指定したアイテムだけを強化する', () => {

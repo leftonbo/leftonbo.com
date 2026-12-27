@@ -57,13 +57,13 @@ it('マナ不足から長押しを続けると貯まるたびに購入し、離�
     for (let i = 0; i < 100 && !condition(); i++) act(() => vi.advanceTimersByTime(100))
     expect(condition()).toBe(true)
   }
-  advanceUntil(() => button.textContent === '購入1,000')
-  advanceUntil(() => button.textContent === '購入1e4')
+  advanceUntil(() => button.textContent === '購入1000')
+  advanceUntil(() => button.textContent === '購入10000')
   fireEvent.pointerUp(button)
   fireEvent.click(button, { detail: 1 })
   advanceUntil(() => button.getAttribute('aria-label')!.includes('長押しで連続購入'))
   act(() => vi.advanceTimersByTime(1000))
-  expect(button).toHaveTextContent('購入1e4')
+  expect(button).toHaveTextContent('購入10000')
 })
 
 it('メダルが見えた後、プレステージの解禁前後と次の周で案内が切り替わる', () => {
@@ -88,6 +88,8 @@ it('メダルが見えた後、プレステージの解禁前後と次の周で�
   const button = screen.getByRole('button', { name: /プレステージ/ })
   expect(button).toHaveTextContent('全アイテム倍率 x2（+1）')
   fireEvent.click(button)
+  expect(button).toBeDisabled()
+  expect(button).toHaveAccessibleName(/プレステージ.*あと.*44\.\d+億.*マナ/)
   const trehot = nextRound.container.querySelector('.trehot-stage')
   expect(trehot).toHaveAttribute('data-pose', 'prestige')
   expect(screen.getByText('全アイテム倍率')).toHaveTextContent('全アイテム倍率 x2')
@@ -113,7 +115,7 @@ it('解禁履歴のないセーブからでも周回後に作品とまとめ買�
   const fairy = screen.getByRole('button', { name: /妖精を購入/ })
   expect(fairy).toHaveTextContent('購入100')
   fireEvent.click(max)
-  expect(fairy).toHaveAccessibleName(/妖精を購入 ×2、マナ1,100/)
+  expect(fairy).toHaveAccessibleName(/妖精を購入 ×2、マナ1100/)
   fireEvent.click(fairy)
   expect(screen.getByText('Lv.3')).toBeVisible()
   const button = screen.getByRole('button', { name: /プレステージ/ })
@@ -126,8 +128,25 @@ it('解禁履歴のないセーブからでも周回後に作品とまとめ買�
   view.unmount()
   play()
   expect(screen.getByRole('button', { name: 'MAX', pressed: true })).toBeVisible()
+  expect(screen.getByRole('button', { name: /プレステージ.*あと/ })).toBeDisabled()
   expect(screen.getAllByRole('link')).toHaveLength(4)
   expect(screen.getByRole('button', { name: /まとめて強化/ })).toBeVisible()
+})
+
+it('残りマナが貯まると同じボタンが有効になり、残量から倍率表示に替わる', () => {
+  vi.useFakeTimers()
+  const game = { ...startGame(2), total: 4_454_604_904 }
+  localStorage.setItem(key, JSON.stringify({ game, soundEnabled: false }))
+  play()
+  const button = screen.getByRole('button', { name: /プレステージ/ })
+  const tap = screen.getByRole('button', { name: /タッチ・長押し/ })
+  expect(button).toBeDisabled()
+  expect(button).toHaveAccessibleName(/あと.*2.*マナ/)
+  fireEvent.click(tap)
+  expect(button).toHaveAccessibleName(/あと.*1.*マナ/)
+  fireEvent.click(tap)
+  expect(button).toBeEnabled()
+  expect(button).toHaveTextContent('全アイテム倍率 x4（+2）')
 })
 
 it('Infinityでも単品・MAX・まとめ買いができて、もう一度遊ぶと最初の一行に戻る', () => {
@@ -153,8 +172,10 @@ it('Infinityでも単品・MAX・まとめ買いができて、もう一度遊�
   expect(screen.getAllByRole('button', { name: /は上限です/ })).toHaveLength(4)
   expect(screen.getByRole('button', { name: /まとめて強化/ })).toBeDisabled()
   expect(screen.getByText('Infinity')).toBeVisible()
+  expect(screen.getByRole('button', { name: /プレステージ.*Infinity/ })).toBeDisabled()
   fireEvent.click(screen.getByRole('button', { name: 'もう一度遊ぶ' }))
   expect(screen.queryByText('クリスタル魚')).toBeNull()
+  expect(screen.queryByRole('button', { name: /プレステージ/ })).toBeNull()
   expect(screen.getByLabelText('マナ 0')).toBeVisible()
 })
 

@@ -52,16 +52,32 @@ export function production(game: ManaGame, index: number) {
   return upgrades[index]!.rate * 3 ** (level - 1) * count * game.multiplier
 }
 
-export function nextMultiplier(game: ManaGame) {
-  const total = Math.min(game.total, costLimit)
+const prestigeBase = 1e8
+const prestigeFactor = 0.1
+const prestigeGrowth = 2
+
+function multiplierAt(total: number) {
   // 解禁境界の丸めをブース版の IncrementalUtility.Log2 とそろえる。
-  const power = Math.log(Math.max(1, total / 1e8)) / Math.LN2
-  return 1 + 0.1 * power ** 2
+  const power = Math.log(Math.max(1, total / prestigeBase)) / Math.LN2
+  return 1 + prestigeFactor * power ** 2
+}
+
+export function nextMultiplier(game: ManaGame) {
+  return multiplierAt(Math.min(game.total, costLimit))
 }
 
 export function canPrestige(game: ManaGame) {
   // 倍率は累計に対して単調増加するので、2倍に届けば前周の累計も超えている。
-  return game.mana < goal && nextMultiplier(game) >= 2 * game.multiplier
+  return game.mana < goal && nextMultiplier(game) >= prestigeGrowth * game.multiplier
+}
+
+export function manaUntilPrestige(game: ManaGame) {
+  if (canPrestige(game)) return 0
+  const required = prestigeGrowth * game.multiplier
+  if (game.mana >= goal || required > multiplierAt(costLimit)) return null
+  // 倍率の式を逆算する。購入で減る所持量ではなく、この周で稼いだ累計を使う。
+  const target = prestigeBase * 2 ** Math.sqrt((required - 1) / prestigeFactor)
+  return Math.max(1, Math.ceil(Math.min(costLimit, target) - game.total))
 }
 
 function earn(game: ManaGame, amount: number) {
@@ -133,21 +149,33 @@ export function prestige(game: ManaGame) {
 }
 
 export function formatMultiplier(value: number) {
-  return 'x' + Math.round(value * 10) / 10
+  return 'x' + formatRate(value)
 }
 
 export function prestigeLabel(game: ManaGame) {
   const next = nextMultiplier(game)
-  return `${formatMultiplier(next)}（+${Math.round((next - game.multiplier) * 10) / 10}）`
+  return `${formatMultiplier(next)}（+${formatRate(next - game.multiplier)}）`
 }
+
+// 10^24 には見出し・本文の両書体に収録されている「杼」を使う。
+const units = ['', '万', '億', '兆', '京', '垓', '杼', '穣', '溝', '澗', '正', '載', '極']
 
 export function formatAmount(amount: number) {
   if (amount >= goal) return '∞'
-  if (amount < 10000) return Math.floor(amount).toLocaleString('en-US')
-  return amount.toExponential(1).replace('.0e+', 'e').replace('e+', 'e')
+  if (amount < 100_000) return String(Math.floor(amount))
+  // 単位を決める前に有効数字4桁に丸め、桁上がりを次の単位に送る。
+  const [digits, power] = amount.toExponential(3).split('e+')
+  const exponent = Number(power)
+  const unit = units[Math.floor(exponent / 4)]
+  if (!unit) return Number(digits) + 'e' + exponent
+  const value = Number(digits) * 10 ** (exponent % 4)
+  return Number(value.toPrecision(4)) + unit
 }
 
-const rateFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+const rateFormatter = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 1,
+  useGrouping: false,
+})
 
 export function formatRate(amount: number) {
   return amount < 10000 ? rateFormatter.format(amount) : formatAmount(amount)
