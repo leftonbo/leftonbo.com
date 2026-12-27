@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { useRepeatPress } from './useRepeatPress'
+import { shotInterval } from './mana-game'
 import type { TrehotScene } from './trehot-scene'
 
 const art = '/images/trehot.svg'
@@ -14,7 +15,7 @@ type TrehotProps = {
 
 export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
   const [look, setLook] = useState({ x: 0, y: 0 })
-  const press = useRepeatPress(onTap, 145)
+  const press = useRepeatPress(onTap, shotInterval)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [scene, setScene] = useState<TrehotScene>()
 

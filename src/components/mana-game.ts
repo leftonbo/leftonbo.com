@@ -1,5 +1,5 @@
 export const upgrades = [
-  { name: '妖精', slug: 'infiroad', cost: 5, factor: 10, rate: 1 },
+  { name: '妖精', slug: 'infiroad', cost: 10, factor: 10, rate: 1 },
   {
     name: 'クリスタル魚',
     slug: 'tonbo-battlefield-the-two-bases',
@@ -13,15 +13,19 @@ export const upgrades = [
 
 export type ManaGame = {
   mana: number
-  best: number
+  total: number
   multiplier: number
   items: { level: number; count: number }[]
 }
 
-export const goal = 1e308
+// ブースでは倍精度のオーバーフローでクリア。JSONで保存できる最大値をその印にする。
+export const goal = Number.MAX_VALUE
+export const costLimit = 1e308
+// Vket 2026 Summer の入稿シーンで設定したヒートガンの発射間隔（ミリ秒）。
+export const shotInterval = 115.384616
 
 export function startGame(multiplier = 1): ManaGame {
-  return { mana: 0, best: 0, multiplier, items: upgrades.map(() => ({ level: 0, count: 0 })) }
+  return { mana: 0, total: 0, multiplier, items: upgrades.map(() => ({ level: 0, count: 0 })) }
 }
 
 export function price(game: ManaGame, index: number) {
@@ -29,66 +33,82 @@ export function price(game: ManaGame, index: number) {
   return cost * factor ** game.items[index]!.level
 }
 
-// 短編用に夏の生産速度を4倍、レベルごとの伸びを3倍から3.15倍に調整。
 export function production(game: ManaGame, index: number) {
   const { level, count } = game.items[index]!
-  return Math.min(goal, upgrades[index]!.rate * 4 * 3.15 ** (level - 1) * count * game.multiplier)
+  return upgrades[index]!.rate * 3 ** (level - 1) * count * game.multiplier
 }
 
-// 初周はメダル購入後にもう一段階ためる。倍率そのものは従来の最高所持量で決める。
 export function nextMultiplier(game: ManaGame) {
-  if (game.multiplier === 1 && game.best < 1e11) return 1
-  return (10 + Math.floor(Math.log2(Math.max(1, game.best / 1e8)) ** 2)) / 10
+  const total = Math.min(game.total, costLimit)
+  return 1 + 0.1 * Math.log2(Math.max(1, total / 1e8)) ** 2
+}
+
+export function canPrestige(game: ManaGame) {
+  // 倍率は累計に対して単調増加するので、2倍に届けば前周の累計も超えている。
+  return game.mana < goal && nextMultiplier(game) >= 2 * game.multiplier
 }
 
 function earn(game: ManaGame, amount: number) {
-  const mana = Math.min(goal, game.mana + amount)
-  return { ...game, mana, best: Math.max(mana, game.best) }
+  return {
+    ...game,
+    mana: Math.min(goal, game.mana + amount),
+    total: Math.min(goal, game.total + amount),
+  }
 }
 
 export function tapGain(game: ManaGame) {
-  return game.multiplier * (1 + game.items[0]!.level) + production(game, 0) * 0.05
+  return 1 + game.items[0]!.level + production(game, 0) * 0.05
 }
 
 export function tap(game: ManaGame) {
   return earn(game, tapGain(game))
 }
 
-// 夏のブースと同じく、上位の生産分は次の更新から下位の生産に加わる。
 export function tick(game: ManaGame, seconds: number) {
-  if (!game.items[0]!.level || game.mana >= goal) return game
-  const items = game.items.map((item, i) =>
-    i === upgrades.length - 1
-      ? item
-      : {
-          ...item,
-          count: Math.min(goal, item.count + production(game, i + 1) * seconds),
-        },
-  )
-  return earn({ ...game, items }, production(game, 0) * seconds)
+  if (!game.items[0]!.level || game.mana >= goal || seconds <= 0) return game
+  // 表示の更新間隔に依存しないよう、ブースの上位から下位への連鎖を60fps相当で進める。
+  const steps = Math.max(1, Math.round(seconds * 60))
+  const dt = seconds / steps
+  let next = { ...game, items: game.items.map((item) => ({ ...item })) }
+  for (let step = 0; step < steps && next.mana < goal; step++) {
+    for (let i = upgrades.length - 1; i > 0; i--) {
+      const lower = next.items[i - 1]!
+      lower.count = Math.min(goal, lower.count + production(next, i) * dt)
+    }
+    next = earn(next, production(next, 0) * dt)
+  }
+  return next
 }
 
-export function upgrade(game: ManaGame, index: number) {
+export function upgrade(game: ManaGame, index: number, mode: 'one' | 'max' = 'one') {
   if (game.mana >= goal || (index > 0 && !game.items[index - 1]!.level)) return game
   let mana = game.mana
   const item = { ...game.items[index]! }
   // 価格は購入ごとに10倍以上。Infinityに届くまでの全レベル数がループの上限になる。
-  for (let cost = price(game, index); cost <= mana; cost *= upgrades[index]!.factor) {
+  for (
+    let cost = price(game, index);
+    cost <= mana && cost <= costLimit;
+    cost *= upgrades[index]!.factor
+  ) {
     mana -= cost
     item.level++
     item.count++
+    if (mode === 'one') break
   }
   if (item.level === game.items[index]!.level) return game
   return { ...game, mana, items: game.items.map((current, i) => (i === index ? item : current)) }
 }
 
 export function buyAll(game: ManaGame) {
-  return upgrades.reduceRight((state, _, index) => upgrade(state, index), game)
+  return upgrades.reduceRight((state, _, index) => upgrade(state, index, 'max'), game)
 }
 
 export function prestige(game: ManaGame) {
-  const next = nextMultiplier(game)
-  return next > game.multiplier && game.mana < goal ? startGame(next) : game
+  return canPrestige(game) ? startGame(nextMultiplier(game)) : game
+}
+
+export function formatMultiplier(value: number) {
+  return 'x' + Math.round(value * 10) / 10
 }
 
 export function formatAmount(amount: number) {

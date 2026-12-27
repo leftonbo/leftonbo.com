@@ -4,12 +4,16 @@ import { Trehot, type TrehotPose } from './Trehot'
 import { ManaIcon } from './ManaIcon'
 import {
   buyAll,
+  canPrestige,
+  costLimit,
   formatAmount,
+  formatMultiplier,
   formatRate,
   nextMultiplier,
   prestige,
   price,
   production,
+  shotInterval,
   startGame,
   tap,
   tick,
@@ -92,8 +96,7 @@ export function ManaHero({ works, children }: Props) {
   const pose = active && cleared ? 'dizzy' : face
   const hint = !active ? 'トレホットにタッチ' : cleared ? 'ぐるぐる……' : 'タッチ・長押しでためる'
   const completeSet = game.items.every((item) => item.level > 0)
-  const multiplier = nextMultiplier(game)
-  const canPrestige = completeSet && multiplier > game.multiplier
+  const prestigeReady = canPrestige(game)
   return (
     <section className="hero" ref={hero}>
       <div className="container hero__foreground">
@@ -151,7 +154,7 @@ export function ManaHero({ works, children }: Props) {
               {producing && <span>+{formatRate(production(game, 0))} / 秒</span>}
               {game.multiplier > 1 && (
                 <b>
-                  全アイテム倍率 <span>x{game.multiplier}</span>
+                  全アイテム倍率 <span>{formatMultiplier(game.multiplier)}</span>
                 </b>
               )}
             </div>
@@ -163,9 +166,9 @@ export function ManaHero({ works, children }: Props) {
               <p className="mana__guide" role="status">
                 {game.multiplier > 1 ? (
                   'Infinity を目指せ！'
-                ) : canPrestige ? (
+                ) : prestigeReady ? (
                   'プレステージすると全ての生産力が上がる'
-                ) : completeSet ? (
+                ) : game.items[2]!.level > 0 ? (
                   <>
                     さらに <ManaIcon />
                     <span className="visually-hidden">マナ</span> を貯めるとプレステージ可能
@@ -227,23 +230,12 @@ export function ManaHero({ works, children }: Props) {
                       )}
                     </div>
                     {!cleared && (
-                      <button
-                        type="button"
-                        className="mana__buy"
-                        disabled={game.mana < cost}
-                        aria-label={
-                          name +
-                          'を' +
-                          (item.level ? '強化' : '呼ぶ') +
-                          '、マナ' +
-                          formatAmount(cost)
-                        }
-                        onClick={() => buy(i)}
-                      >
-                        <ManaIcon />
-                        {formatAmount(cost)}
-                        <span aria-hidden="true">＋</span>
-                      </button>
+                      <BuyButton
+                        name={name}
+                        cost={cost}
+                        affordable={game.mana >= cost}
+                        onBuy={() => buy(i)}
+                      />
                     )}
                   </li>
                 )
@@ -261,10 +253,10 @@ export function ManaHero({ works, children }: Props) {
                 もう一度遊ぶ
               </button>
             ) : (
-              completeSet && (
+              (completeSet || prestigeReady) && (
                 <div className="mana__controls">
-                  <MaxButton onBuy={() => buy()} />
-                  {canPrestige && (
+                  {completeSet && <MaxButton onBuy={() => buy()} />}
+                  {prestigeReady && (
                     <button
                       type="button"
                       className="mana__action mana__prestige"
@@ -276,7 +268,8 @@ export function ManaHero({ works, children }: Props) {
                     >
                       プレステージ
                       <small>
-                        リセットして<span>全アイテム倍率 x{multiplier}</span>
+                        リセットして
+                        <span>全アイテム倍率 {formatMultiplier(nextMultiplier(game))}</span>
                       </small>
                     </button>
                   )}
@@ -290,8 +283,45 @@ export function ManaHero({ works, children }: Props) {
   )
 }
 
+type BuyButtonProps = {
+  name: string
+  cost: number
+  affordable: boolean
+  onBuy: () => void
+}
+
+function BuyButton({ name, cost, affordable, onBuy }: BuyButtonProps) {
+  const press = useRepeatPress(onBuy, shotInterval)
+  const maxed = cost > costLimit
+  const amount = formatAmount(cost)
+  const hint = affordable ? '長押しで連続購入' : '長押しでマナが貯まり次第購入'
+  return (
+    <button
+      type="button"
+      className="mana__buy"
+      disabled={maxed}
+      data-affordable={affordable}
+      aria-label={maxed ? name + 'は上限です' : name + 'を購入、マナ' + amount + '、' + hint}
+      title={maxed ? undefined : hint}
+      {...press}
+    >
+      {maxed ? (
+        'MAX'
+      ) : (
+        <>
+          購入
+          <small>
+            <ManaIcon />
+            {amount}
+          </small>
+        </>
+      )}
+    </button>
+  )
+}
+
 function MaxButton({ onBuy }: { onBuy: () => void }) {
-  const press = useRepeatPress(onBuy, 310)
+  const press = useRepeatPress(onBuy, shotInterval)
   return (
     <button type="button" className="mana__action" {...press}>
       まとめて強化<small>長押しで連続</small>

@@ -1,55 +1,80 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { goal, startGame, upgrades, type ManaGame } from './mana-game'
+import { costLimit, goal, startGame, upgrades, type ManaGame } from './mana-game'
 import { useManaSound } from './useManaSound'
 
-const key = 'leftonbo:trehot-mana:v1'
+const key = 'leftonbo:trehot-mana:v2'
+const previousKey = 'leftonbo:trehot-mana:v1'
 type Progress = { game: ManaGame; soundEnabled: boolean }
 
 function validAmount(value: unknown): value is number {
   return typeof value === 'number' && value >= 0 && value <= goal
 }
 
-function validProgress(value: unknown): value is Progress {
-  if (!value || typeof value !== 'object') return false
-  const { game, soundEnabled } = value as Partial<Progress>
+function parseProgress(value: unknown, legacy: boolean): Progress | undefined {
+  if (!value || typeof value !== 'object') return
+  const { game, soundEnabled } = value as {
+    game?: ManaGame & { best?: number }
+    soundEnabled?: boolean
+  }
+  const earned = legacy ? game?.best : game?.total
   if (
     !game ||
     typeof soundEnabled !== 'boolean' ||
     !validAmount(game.mana) ||
-    !validAmount(game.best) ||
-    game.mana > game.best ||
+    !validAmount(earned) ||
+    game.mana > earned ||
     !validAmount(game.multiplier) ||
     game.multiplier < 1 ||
     game.multiplier > 1e6 ||
     !Array.isArray(game.items) ||
     game.items.length !== upgrades.length
   )
-    return false
-  return game.items.every((item, i) => {
+    return
+
+  let total = game.mana
+  for (const [i, item] of game.items.entries()) {
     if (
       !item ||
       !Number.isInteger(item.level) ||
       item.level < 0 ||
       !validAmount(item.count) ||
-      item.count < item.level
+      item.count < item.level ||
+      (item.level === 0 && item.count !== 0)
     )
-      return false
-    if (item.level === 0) return item.count === 0
+      return
+    if (item.level === 0) continue
     const { cost, factor } = upgrades[i]!
-    return (
-      (i === 0 || game.items[i - 1]!.level > 0) && cost * factor ** (item.level - 1) <= game.best
-    )
-  })
+    if (i > 0 && !game.items[i - 1]!.level) return
+    if (cost * factor ** (item.level - 1) > costLimit) return
+    if (legacy) {
+      // 旧版は最高所持量しか記録していない。所持マナに旧価格での購入額を戻す。
+      const firstCost = i === 0 ? 5 : cost
+      if (firstCost * factor ** (item.level - 1) > earned) return
+      for (let level = 0; level < item.level; level++) total += firstCost * factor ** level
+    }
+  }
+  if (!legacy) return { game, soundEnabled }
+  const mana = game.mana >= costLimit ? goal : game.mana
+  return {
+    game: {
+      mana,
+      multiplier: game.multiplier,
+      items: game.items,
+      total: Math.min(goal, Math.max(mana, total, earned)),
+    },
+    soundEnabled,
+  }
 }
 
 function loadProgress(): Progress {
   const fresh = { game: startGame(), soundEnabled: true }
   if (typeof window === 'undefined') return fresh
   try {
-    const raw = window.localStorage.getItem(key)
+    const current = window.localStorage.getItem(key)
+    const raw = current ?? window.localStorage.getItem(previousKey)
     if (raw === null) return fresh
-    const saved: unknown = JSON.parse(raw)
-    if (validProgress(saved)) return saved
+    const saved = parseProgress(JSON.parse(raw), current === null)
+    if (saved) return saved
     console.warn('マナ集めの保存データが不正なため、最初から始めます。')
   } catch (error) {
     console.warn('マナ集めの保存データを読み込めません。', error)

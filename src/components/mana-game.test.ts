@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import {
   buyAll,
+  canPrestige,
   goal,
+  nextMultiplier,
   prestige,
   price,
   production,
@@ -11,35 +13,62 @@ import {
   upgrade,
 } from './mana-game'
 
-it('順番に仲間を呼び、上位から下位を経てマナがたまる', () => {
-  const initial = { ...startGame(), mana: 1e6 }
+it('単独の購入では1レベルだけ、まとめて強化では上位から買えるだけ買う', () => {
+  const initial = { ...startGame(), mana: 210, total: 210 }
   expect(upgrade(initial, 1)).toBe(initial)
   const fairy = upgrade(initial, 0)
-  expect(fairy.mana).toBeLessThan(price(fairy, 0))
-  const fish = upgrade(fairy, 1)
-  const later = tick(fish, 1)
-  expect(production(later, 0)).toBeGreaterThan(production(fish, 0))
-  expect(later.mana).toBeGreaterThan(fish.mana)
+  expect(fairy.mana).toBe(200)
+  expect(price(fairy, 0)).toBe(100)
+  const all = buyAll(fairy)
+  expect(all.mana).toBe(0)
+  expect(all.total).toBe(210)
+  expect(all.items.map((item) => item.level)).toEqual([2, 1, 0, 0])
+  expect(production(all, 0)).toBe(6)
+  expect(buyAll({ ...fairy, mana: 100 }).items.map((item) => item.level)).toEqual([1, 1, 0, 0])
 })
 
-it('プレステージで周回をリセットし、次の周の生産とタッチに倍率を引き継ぐ', () => {
-  const first = upgrade({ ...startGame(), mana: 50 }, 0)
+it('同じフレームの上位の生産分を下位からマナまで順に反映する', () => {
+  const state = { ...startGame(), items: Array.from({ length: 4 }, () => ({ level: 1, count: 1 })) }
+  const later = tick(state, 1 / 60)
+  const ghosts = 1 + 5 / 60
+  const fish = 1 + (3 * ghosts) / 60
+  const fairies = 1 + (2 * fish) / 60
+  expect(later.mana).toBeCloseTo(fairies / 60, 12)
+  expect(later.total).toBe(later.mana)
+  expect(state.items[0]!.count).toBe(1)
+})
+
+it('プレステージには周回中の累計による2倍以上の倍率が必要で、タッチの固定分には掛からない', () => {
+  const first = { ...startGame(), total: 8e8 }
   expect(prestige(first)).toBe(first)
-  const second = prestige({ ...first, best: 1e12 })
+  const ready = { ...first, total: 1e9 }
+  expect(canPrestige(ready)).toBe(true)
+  const second = prestige(ready)
+  expect(second.multiplier).toBeCloseTo(2.10352062676, 9)
   expect(second.mana).toBe(0)
-  expect(production(second, 0)).toBe(0)
-  expect(tap(second).mana).toBeGreaterThan(tap(first).mana - first.mana)
-  expect(production(upgrade({ ...second, mana: 50 }, 0), 0)).toBeGreaterThan(production(first, 0))
-  expect(prestige(second)).toBe(second)
+  expect(second.total).toBe(0)
+  expect(tap(second).mana).toBe(1)
+  const fairy = upgrade({ ...second, mana: 10, total: 10 }, 0)
+  expect(tap(fairy).mana).toBeCloseTo(2 + second.multiplier * 0.05)
+  const short = { ...second, total: 2e9 }
+  expect(nextMultiplier(short)).toBeGreaterThan(second.multiplier)
+  expect(prestige(short)).toBe(short)
+  expect(canPrestige({ ...second, total: 1e10 })).toBe(true)
 })
 
-it('タッチと強化でInfinityまで到達し、数値が壊れずに止まる', () => {
+it('タッチと強化、複数回のプレステージでInfinityまで到達し、数値が壊れずに止まる', () => {
   let state = startGame()
-  for (let i = 0; i < 4000 && state.mana < goal; i++) {
+  const targets = [1e11, 1e18, 1e40]
+  for (let i = 0; i < 6000 && state.mana < goal; i++) {
     state = tick(state, 0.1)
+    if (targets.length && state.mana >= targets[0]!) {
+      state = prestige(state)
+      targets.shift()
+    }
     if (i % 2 === 0) state = tap(state)
     if (i % 5 === 0) state = buyAll(state)
   }
+  expect(targets).toHaveLength(0)
   expect(state.mana).toBe(goal)
   expect(state.items.every((item) => Number.isFinite(item.count) && item.level > 0)).toBe(true)
   expect(tick(state, 1)).toBe(state)

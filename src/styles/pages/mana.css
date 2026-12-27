@@ -81,8 +81,7 @@
 .mana__bar,
 .mana__bar button,
 .mana__total,
-.mana__items li,
-.mana__buy {
+.mana__items li {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -214,17 +213,22 @@
   color: var(--color-night);
   box-shadow: 0 0.2rem 0 var(--color-hood);
 }
-.mana__buy {
+.mana__buy small {
+  display: flex;
+  align-items: center;
   justify-content: center;
   gap: 0.2rem;
+  font-size: 0.88em;
 }
-.mana__buy span {
-  margin-inline-start: auto;
-}
+.mana .mana__buy[data-affordable='false'],
 .mana .mana__buy:disabled {
   color: var(--color-inverse-muted);
   background: var(--color-plum);
   box-shadow: inset 0 0 0 1px var(--color-inverse-line);
+}
+.mana .mana__buy:enabled[data-held='true'] {
+  outline: 2px solid var(--color-spark);
+  outline-offset: 1px;
 }
 
 .mana__controls {
@@ -241,6 +245,7 @@
   padding-block: 0.5rem;
 }
 .mana .mana__prestige {
+  grid-column: 2;
   background: var(--color-inverse-accent);
 }
 .mana__action small {
@@ -250,7 +255,7 @@
 .mana__prestige small span {
   white-space: nowrap;
 }
-.mana :is(.mana__buy, .mana__action):enabled:is(:focus-visible, :hover) {
+.mana :is(.mana__buy[data-affordable='true'], .mana__action):enabled:is(:focus-visible, :hover) {
   background: var(--color-flame-pale);
 }
 .mana :is(.mana__buy, .mana__action):enabled:active {
@@ -295,9 +300,6 @@
   .mana .mana__buy {
     min-width: 5.55rem;
     padding-inline: 0.35rem;
-  }
-  .mana__buy span {
-    display: none;
   }
   .mana__name strong {
     font-size: 0.95em;
