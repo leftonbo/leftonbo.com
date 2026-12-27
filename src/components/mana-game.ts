@@ -28,9 +28,13 @@ export function startGame(multiplier = 1): ManaGame {
   return { mana: 0, total: 0, multiplier, items: upgrades.map(() => ({ level: 0, count: 0 })) }
 }
 
-export function price(game: ManaGame, index: number) {
+function priceAtLevel(index: number, level: number) {
   const { cost, factor } = upgrades[index]!
-  return cost * factor ** game.items[index]!.level
+  return cost * factor ** level
+}
+
+export function price(game: ManaGame, index: number) {
+  return priceAtLevel(index, game.items[index]!.level)
 }
 
 export function production(game: ManaGame, index: number) {
@@ -40,7 +44,9 @@ export function production(game: ManaGame, index: number) {
 
 export function nextMultiplier(game: ManaGame) {
   const total = Math.min(game.total, costLimit)
-  return 1 + 0.1 * Math.log2(Math.max(1, total / 1e8)) ** 2
+  // 解禁境界の丸めをブース版の IncrementalUtility.Log2 とそろえる。
+  const power = Math.log(Math.max(1, total / 1e8)) / Math.LN2
+  return 1 + 0.1 * power ** 2
 }
 
 export function canPrestige(game: ManaGame) {
@@ -84,17 +90,14 @@ export function upgrade(game: ManaGame, index: number, mode: 'one' | 'max' = 'on
   if (game.mana >= goal || (index > 0 && !game.items[index - 1]!.level)) return game
   let mana = game.mana
   const item = { ...game.items[index]! }
-  // 価格は購入ごとに10倍以上。Infinityに届くまでの全レベル数がループの上限になる。
-  for (
-    let cost = price(game, index);
-    cost <= mana && cost <= costLimit;
-    cost *= upgrades[index]!.factor
-  ) {
+  // 前の価格に倍率を掛け続けると、丸めによって単品購入と買える個数がずれる。
+  do {
+    const cost = priceAtLevel(index, item.level)
+    if (cost > mana || cost > costLimit) break
     mana -= cost
     item.level++
     item.count++
-    if (mode === 'one') break
-  }
+  } while (mode === 'max')
   if (item.level === game.items[index]!.level) return game
   return { ...game, mana, items: game.items.map((current, i) => (i === index ? item : current)) }
 }

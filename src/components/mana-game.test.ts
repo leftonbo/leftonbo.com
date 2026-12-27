@@ -27,6 +27,14 @@ it('単独の購入では1レベルだけ、まとめて強化では上位から
   expect(buyAll({ ...fairy, mana: 100 }).items.map((item) => item.level)).toEqual([1, 1, 0, 0])
 })
 
+it('高レベルの購入境界でもまとめて強化と単品購入の結果が一致する', () => {
+  const mana = 1.111111111111111e26
+  const initial = { ...startGame(), mana, total: mana }
+  let single = initial
+  for (let i = 0; i < 26; i++) single = upgrade(single, 0)
+  expect(buyAll(initial)).toEqual(single)
+})
+
 it('同じフレームの上位の生産分を下位からマナまで順に反映する', () => {
   const state = { ...startGame(), items: Array.from({ length: 4 }, () => ({ level: 1, count: 1 })) }
   const later = tick(state, 1 / 60)
@@ -39,8 +47,9 @@ it('同じフレームの上位の生産分を下位からマナまで順に反�
 })
 
 it('プレステージには周回中の累計による2倍以上の倍率が必要で、タッチの固定分には掛からない', () => {
-  const first = { ...startGame(), total: 8e8 }
+  const first = { ...startGame(), total: 895_241_961 }
   expect(prestige(first)).toBe(first)
+  expect(canPrestige({ ...first, total: first.total + 1 })).toBe(true)
   const ready = { ...first, total: 1e9 }
   expect(canPrestige(ready)).toBe(true)
   const second = prestige(ready)
