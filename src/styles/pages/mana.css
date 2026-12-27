@@ -50,6 +50,7 @@
 }
 
 .mana {
+  --purchase-width: 7.5rem;
   width: 100%;
   max-width: 33rem;
   align-self: start;
@@ -117,18 +118,46 @@
   text-align: right;
   line-height: 1.2;
 }
+.mana__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--purchase-width);
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-bottom: 0.25rem;
+}
+.mana__mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 0.6rem;
+  background: var(--color-plum);
+  box-shadow: inset 0 0 0 1px var(--color-inverse-line);
+}
+.mana__mode button {
+  min-height: 2.25rem;
+  font-size: 0.9em;
+  color: var(--color-inverse-muted);
+  border-radius: inherit;
+}
+.mana__mode button[aria-pressed='true'] {
+  background: var(--color-flame-pale);
+  color: var(--color-night);
+}
+.mana__mode button[aria-pressed='false']:hover {
+  color: var(--color-spark);
+}
 .mana__guide,
 .mana__finish {
-  margin: 0.25rem 0 0.6rem;
+  margin: 0;
   font-size: 0.89em;
   color: var(--color-inverse-muted);
+  text-wrap: pretty;
 }
 .mana__guide .mana-icon {
   vertical-align: -0.15em;
 }
 .mana__finish {
   color: var(--color-spark);
-  font-size: 1rem;
 }
 .mana__items {
   list-style: none;
@@ -206,12 +235,15 @@
 }
 .mana .mana__buy,
 .mana .mana__action {
-  min-width: 7.5rem;
   padding: 0.28rem 0.55rem;
   background: var(--color-spark);
   border-radius: 0.6rem;
   color: var(--color-night);
   box-shadow: 0 0.2rem 0 var(--color-hood);
+}
+.mana .mana__buy {
+  flex: 0 0 var(--purchase-width);
+  white-space: nowrap;
 }
 .mana__buy small {
   display: flex;
@@ -221,7 +253,7 @@
   font-size: 0.88em;
 }
 .mana .mana__buy[data-affordable='false'],
-.mana .mana__buy:disabled {
+.mana .mana__action:disabled {
   color: var(--color-inverse-muted);
   background: var(--color-plum);
   box-shadow: inset 0 0 0 1px var(--color-inverse-line);
@@ -235,15 +267,13 @@
   display: grid;
   grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   gap: 0.55rem;
-}
-.mana__controls,
-.mana__items + .mana__action {
-  margin-top: 0.6rem;
+  margin-top: 0.35rem;
 }
 .mana .mana__action {
-  flex: 1;
-  padding-block: 0.5rem;
+  min-height: 3.6rem;
+  padding: 0.25rem;
 }
+.mana .mana__replay,
 .mana .mana__prestige {
   grid-column: 2;
   background: var(--color-inverse-accent);
@@ -271,6 +301,7 @@
 
 @media (max-width: 991.98px) {
   .mana {
+    --purchase-width: 5.65rem;
     font-size: 0.85rem;
   }
   .mana__items li {
@@ -298,8 +329,7 @@
     font-size: 0.86em;
   }
   .mana .mana__buy {
-    min-width: 5.55rem;
-    padding-inline: 0.35rem;
+    padding-inline: 0.15rem;
   }
   .mana__name strong {
     font-size: 0.95em;
@@ -314,8 +344,8 @@
   .mana__prestige small span {
     display: block;
   }
-  .mana .mana__action {
-    padding: 0.4rem 0.25rem;
+  .mana__toolbar {
+    min-height: 2.5rem;
   }
   .mana__action small {
     line-height: 1.2;
@@ -354,18 +384,13 @@
   .mana__total strong {
     font-size: min(1.6rem, 6.4vw);
   }
-  .mana__guide,
-  .mana__finish {
-    text-align: center;
-  }
 }
 
 @media (max-width: 359px) {
   .mana__items li {
     gap: 0.25rem;
   }
-  .mana__quantity,
-  .mana__total > span {
+  .mana__quantity {
     font-size: 0.8em;
   }
   .mana__name strong {

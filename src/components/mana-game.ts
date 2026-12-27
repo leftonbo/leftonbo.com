@@ -15,8 +15,12 @@ export type ManaGame = {
   mana: number
   total: number
   multiplier: number
+  // 購入して作品を解禁した種類数。プレステージ後も次の一種類まで表示する。
+  unlocked: number
   items: { level: number; count: number }[]
 }
+
+export type BuyMode = 'one' | 'max'
 
 // ブースでは倍精度のオーバーフローでクリア。JSONで保存できる最大値をその印にする。
 export const goal = Number.MAX_VALUE
@@ -25,7 +29,13 @@ export const costLimit = 1e308
 export const shotInterval = 115.384616
 
 export function startGame(multiplier = 1): ManaGame {
-  return { mana: 0, total: 0, multiplier, items: upgrades.map(() => ({ level: 0, count: 0 })) }
+  return {
+    mana: 0,
+    total: 0,
+    multiplier,
+    unlocked: 0,
+    items: upgrades.map(() => ({ level: 0, count: 0 })),
+  }
 }
 
 function priceAtLevel(index: number, level: number) {
@@ -71,35 +81,47 @@ export function tap(game: ManaGame) {
 }
 
 export function tick(game: ManaGame, seconds: number) {
-  if (!game.items[0]!.level || game.mana >= goal || seconds <= 0) return game
+  if (!game.items.some((item) => item.level > 0) || seconds <= 0) return game
   // 表示の更新間隔に依存しないよう、ブースの上位から下位への連鎖を60fps相当で進める。
   const steps = Math.max(1, Math.round(seconds * 60))
   const dt = seconds / steps
   let next = { ...game, items: game.items.map((item) => ({ ...item })) }
-  for (let step = 0; step < steps && next.mana < goal; step++) {
+  for (let step = 0; step < steps; step++) {
     for (let i = upgrades.length - 1; i > 0; i--) {
       const lower = next.items[i - 1]!
       lower.count = Math.min(goal, lower.count + production(next, i) * dt)
     }
-    next = earn(next, production(next, 0) * dt)
+    if (next.mana < goal) next = earn(next, production(next, 0) * dt)
   }
   return next
 }
 
-export function upgrade(game: ManaGame, index: number, mode: 'one' | 'max' = 'one') {
-  if (game.mana >= goal || (index > 0 && !game.items[index - 1]!.level)) return game
-  let mana = game.mana
-  const item = { ...game.items[index]! }
+export function purchaseQuote(game: ManaGame, index: number, mode: BuyMode) {
+  const unit = price(game, index)
+  let cost = 0
+  let quantity = 0
+  let remaining = game.mana
   // 前の価格に倍率を掛け続けると、丸めによって単品購入と買える個数がずれる。
-  do {
-    const cost = priceAtLevel(index, item.level)
-    if (cost > mana || cost > costLimit) break
-    mana -= cost
-    item.level++
-    item.count++
-  } while (mode === 'max')
-  if (item.level === game.items[index]!.level) return game
-  return { ...game, mana, items: game.items.map((current, i) => (i === index ? item : current)) }
+  let next = unit
+  while (next <= remaining && next <= costLimit) {
+    if (remaining < goal) remaining -= next
+    cost += next
+    quantity++
+    if (mode === 'one') break
+    next = priceAtLevel(index, game.items[index]!.level + quantity)
+  }
+  // 所持マナが足りない間は、次に一つ買うための価格を案内する。
+  return { quantity, cost: quantity ? cost : unit, remaining }
+}
+
+export function upgrade(game: ManaGame, index: number, mode: BuyMode = 'one') {
+  if (index > game.unlocked) return game
+  const { quantity, remaining } = purchaseQuote(game, index, mode)
+  if (!quantity) return game
+  const items = game.items.map((item, i) =>
+    i === index ? { level: item.level + quantity, count: item.count + quantity } : item,
+  )
+  return { ...game, mana: remaining, items, unlocked: Math.max(game.unlocked, index + 1) }
 }
 
 export function buyAll(game: ManaGame) {
@@ -107,11 +129,16 @@ export function buyAll(game: ManaGame) {
 }
 
 export function prestige(game: ManaGame) {
-  return canPrestige(game) ? startGame(nextMultiplier(game)) : game
+  return canPrestige(game) ? { ...startGame(nextMultiplier(game)), unlocked: game.unlocked } : game
 }
 
 export function formatMultiplier(value: number) {
   return 'x' + Math.round(value * 10) / 10
+}
+
+export function prestigeLabel(game: ManaGame) {
+  const next = nextMultiplier(game)
+  return `${formatMultiplier(next)}（+${Math.round((next - game.multiplier) * 10) / 10}）`
 }
 
 export function formatAmount(amount: number) {

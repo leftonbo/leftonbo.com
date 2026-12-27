@@ -2,11 +2,13 @@ import { expect, it } from 'vitest'
 import {
   buyAll,
   canPrestige,
+  costLimit,
   goal,
   nextMultiplier,
   prestige,
   price,
   production,
+  purchaseQuote,
   startGame,
   tap,
   tick,
@@ -65,7 +67,26 @@ it('プレステージには周回中の累計による2倍以上の倍率が必
   expect(canPrestige({ ...second, total: 1e10 })).toBe(true)
 })
 
-it('タッチと強化、複数回のプレステージでInfinityまで到達し、数値が壊れずに止まる', () => {
+it('MAXの表示と支払いが一致し、指定したアイテムだけを強化する', () => {
+  const initial = { ...startGame(), mana: 1119, total: 1119 }
+  const quote = purchaseQuote(initial, 0, 'max')
+  expect(quote).toMatchObject({ quantity: 3, cost: 1110 })
+  const bought = upgrade(initial, 0, 'max')
+  expect(bought.mana).toBe(initial.mana - quote.cost)
+  expect(bought.items.map((item) => item.level)).toEqual([3, 0, 0, 0])
+  expect(upgrade(bought, 0, 'max')).toBe(bought)
+})
+
+it('プレステージ後は開いた行から先に買い直せて、未解禁の行は買えない', () => {
+  const first = upgrade({ ...startGame(), mana: 10, total: 1e10 }, 0)
+  const second = { ...prestige(first), mana: 1e6, total: 1e6 }
+  expect(upgrade(second, 2)).toBe(second)
+  const fish = upgrade(second, 1)
+  expect(fish.items[0]!.level).toBe(0)
+  expect(tick(fish, 1).items[0]!.count).toBeGreaterThan(0)
+})
+
+it('複数回のプレステージでInfinityまで到達した後もマナを減らさず生産と強化を続ける', () => {
   let state = startGame()
   const targets = [1e11, 1e18, 1e40]
   for (let i = 0; i < 6000 && state.mana < goal; i++) {
@@ -80,7 +101,13 @@ it('タッチと強化、複数回のプレステージでInfinityまで到達�
   expect(targets).toHaveLength(0)
   expect(state.mana).toBe(goal)
   expect(state.items.every((item) => Number.isFinite(item.count) && item.level > 0)).toBe(true)
-  expect(tick(state, 1)).toBe(state)
-  expect(buyAll(state)).toBe(state)
   expect(prestige(state)).toBe(state)
+  const later = tick(state, 1)
+  expect(later.items[2]!.count).toBeGreaterThan(state.items[2]!.count)
+  expect(later.mana).toBe(goal)
+  const maxed = buyAll(later)
+  expect(maxed.mana).toBe(goal)
+  maxed.items.forEach((_, i) => expect(price(maxed, i)).toBeGreaterThan(costLimit))
+  expect(buyAll(maxed)).toBe(maxed)
+  expect(tick(maxed, 1).items.every((item) => Number.isFinite(item.count))).toBe(true)
 })

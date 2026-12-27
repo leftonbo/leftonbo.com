@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { costLimit, goal, startGame, upgrades, type ManaGame } from './mana-game'
+import { costLimit, goal, startGame, upgrades, type BuyMode, type ManaGame } from './mana-game'
 import { useManaSound } from './useManaSound'
 
 const key = 'leftonbo:trehot-mana:v2'
 const previousKey = 'leftonbo:trehot-mana:v1'
-type Progress = { game: ManaGame; soundEnabled: boolean }
+type Progress = { game: ManaGame; soundEnabled: boolean; mode: BuyMode }
 
 function validAmount(value: unknown): value is number {
   return typeof value === 'number' && value >= 0 && value <= goal
@@ -12,14 +12,20 @@ function validAmount(value: unknown): value is number {
 
 function parseProgress(value: unknown, legacy: boolean): Progress | undefined {
   if (!value || typeof value !== 'object') return
-  const { game, soundEnabled } = value as {
+  const {
+    game,
+    soundEnabled,
+    mode = 'one',
+  } = value as {
     game?: ManaGame & { best?: number }
     soundEnabled?: boolean
+    mode?: BuyMode
   }
   const earned = legacy ? game?.best : game?.total
   if (
     !game ||
     typeof soundEnabled !== 'boolean' ||
+    (mode !== 'one' && mode !== 'max') ||
     !validAmount(game.mana) ||
     !validAmount(earned) ||
     game.mana > earned ||
@@ -31,6 +37,14 @@ function parseProgress(value: unknown, legacy: boolean): Progress | undefined {
   )
     return
 
+  // 以前のセーブには解禁履歴がないため、現周で購入済みの作品から復元する。
+  const unlocked = game.unlocked
+  if (
+    unlocked !== undefined &&
+    (!Number.isInteger(unlocked) || unlocked < 0 || unlocked > upgrades.length)
+  )
+    return
+  let bought = 0
   let total = game.mana
   for (const [i, item] of game.items.entries()) {
     if (
@@ -39,12 +53,13 @@ function parseProgress(value: unknown, legacy: boolean): Progress | undefined {
       item.level < 0 ||
       !validAmount(item.count) ||
       item.count < item.level ||
-      (item.level === 0 && item.count !== 0)
+      (unlocked === undefined && item.level === 0 && item.count !== 0)
     )
       return
     if (item.level === 0) continue
     const { cost, factor } = upgrades[i]!
-    if (i > 0 && !game.items[i - 1]!.level) return
+    if (unlocked === undefined && i !== bought) return
+    bought = i + 1
     if (cost * factor ** (item.level - 1) > costLimit) return
     if (legacy) {
       // 旧版は最高所持量しか記録していない。所持マナに旧価格での購入額を戻す。
@@ -53,21 +68,25 @@ function parseProgress(value: unknown, legacy: boolean): Progress | undefined {
       for (let level = 0; level < item.level; level++) total += firstCost * factor ** level
     }
   }
-  if (!legacy) return { game, soundEnabled }
+  if (unlocked !== undefined && unlocked < bought) return
+  if (game.items.some((item, i) => i >= bought && item.count > 0)) return
+  if (!legacy) return { game: { ...game, unlocked: unlocked ?? bought }, soundEnabled, mode }
   const mana = game.mana >= costLimit ? goal : game.mana
   return {
     game: {
       mana,
       multiplier: game.multiplier,
+      unlocked: bought,
       items: game.items,
       total: Math.min(goal, Math.max(mana, total, earned)),
     },
     soundEnabled,
+    mode,
   }
 }
 
 function loadProgress(): Progress {
-  const fresh = { game: startGame(), soundEnabled: true }
+  const fresh: Progress = { game: startGame(), soundEnabled: true, mode: 'one' }
   if (typeof window === 'undefined') return fresh
   try {
     const current = window.localStorage.getItem(key)
@@ -85,11 +104,12 @@ function loadProgress(): Progress {
 export function useManaProgress(active: boolean) {
   const [initial] = useState(loadProgress)
   const [game, setGame] = useState(initial.game)
+  const [mode, setMode] = useState(initial.mode)
   const sound = useManaSound(initial.soundEnabled)
   const cleared = game.mana >= goal
   const save = useEffectEvent(() => {
     try {
-      window.localStorage.setItem(key, JSON.stringify({ game, soundEnabled: sound.enabled }))
+      window.localStorage.setItem(key, JSON.stringify({ game, soundEnabled: sound.enabled, mode }))
     } catch (error) {
       console.warn('マナ集めの進捗を保存できません。', error)
     }
@@ -120,6 +140,6 @@ export function useManaProgress(active: boolean) {
   })
   useEffect(() => {
     saveMilestone()
-  }, [cleared, game.multiplier, sound.enabled])
-  return { game, setGame, sound, cleared }
+  }, [cleared, game.multiplier, sound.enabled, mode])
+  return { game, setGame, sound, cleared, mode, setMode }
 }

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { works } from '../content/works'
 import { ManaHero } from './ManaHero'
-import { startGame } from './mana-game'
+import { goal, startGame } from './mana-game'
 
 const key = 'leftonbo:trehot-mana:v2'
 const previousKey = 'leftonbo:trehot-mana:v1'
@@ -44,6 +44,7 @@ it('マナ不足から長押しを続けると貯まるたびに購入し、離�
   vi.useFakeTimers()
   const game = {
     ...startGame(2.5),
+    unlocked: 3,
     total: 100110,
     items: [10, 2, 1, 0].map((count) => ({ level: count ? 1 : 0, count })),
   }
@@ -70,6 +71,7 @@ it('メダルが見えた後、プレステージの解禁前後と次の周で�
   const state = {
     ...startGame(),
     total: 1e7,
+    unlocked: 3,
     items: [1, 1, 1, 0].map((level) => ({ level, count: level })),
   }
   localStorage.setItem(key, JSON.stringify({ game: state, soundEnabled: true }))
@@ -84,16 +86,76 @@ it('メダルが見えた後、プレステージの解禁前後と次の周で�
   const nextRound = play()
   expect(screen.getByRole('status')).toHaveTextContent('プレステージすると全ての生産力が上がる')
   const button = screen.getByRole('button', { name: /プレステージ/ })
-  const next = button.textContent.match(/リセットして全アイテム倍率 (x[\d.]+)/)?.[1]
-  expect(next).toBeDefined()
+  expect(button).toHaveTextContent('全アイテム倍率 x2（+1）')
   fireEvent.click(button)
   const trehot = nextRound.container.querySelector('.trehot-stage')
   expect(trehot).toHaveAttribute('data-pose', 'prestige')
-  expect(screen.getByText('全アイテム倍率')).toHaveTextContent('全アイテム倍率 ' + next)
+  expect(screen.getByText('全アイテム倍率')).toHaveTextContent('全アイテム倍率 x2')
+  expect(screen.getByText('レインボーメダル')).toBeVisible()
+  expect(screen.queryByText('まとめて強化')).toBeNull()
   expect(screen.getByRole('status')).toHaveTextContent('Infinity を目指せ！')
   expect(JSON.parse(localStorage.getItem(key)!).game.multiplier).toBeGreaterThan(1)
   act(() => vi.advanceTimersByTime(1500))
   expect(trehot).toHaveAttribute('data-pose', 'look')
+})
+
+it('解禁履歴のないセーブからでも周回後に作品とまとめ買い、購入数の選択を残す', () => {
+  vi.useFakeTimers()
+  const game = {
+    mana: 1500,
+    total: 1e11,
+    multiplier: 2.5,
+    items: Array.from({ length: 4 }, () => ({ level: 1, count: 1 })),
+  }
+  localStorage.setItem(key, JSON.stringify({ game, soundEnabled: false }))
+  const view = play()
+  const max = screen.getByRole('button', { name: 'MAX' })
+  const fairy = screen.getByRole('button', { name: /妖精を購入/ })
+  expect(fairy).toHaveTextContent('購入100')
+  fireEvent.click(max)
+  expect(fairy).toHaveAccessibleName(/妖精を購入 ×2、マナ1,100/)
+  fireEvent.click(fairy)
+  expect(screen.getByText('Lv.3')).toBeVisible()
+  const button = screen.getByRole('button', { name: /プレステージ/ })
+  expect(button).toHaveTextContent('全アイテム倍率 x10.9（+8.4）')
+  const all = screen.getByRole('button', { name: /まとめて強化/ })
+  fireEvent.click(button)
+  expect(all).toBeVisible()
+  expect(fairy).toBeVisible()
+  expect(screen.getAllByText('Lv.0')).toHaveLength(4)
+  view.unmount()
+  play()
+  expect(screen.getByRole('button', { name: 'MAX', pressed: true })).toBeVisible()
+  expect(screen.getAllByRole('link')).toHaveLength(4)
+  expect(screen.getByRole('button', { name: /まとめて強化/ })).toBeVisible()
+})
+
+it('Infinityでも単品・MAX・まとめ買いができて、もう一度遊ぶと最初の一行に戻る', () => {
+  vi.useFakeTimers()
+  const game = {
+    ...startGame(),
+    mana: goal,
+    total: goal,
+    unlocked: 4,
+    items: Array.from({ length: 4 }, () => ({ level: 1, count: 1 })),
+  }
+  localStorage.setItem(key, JSON.stringify({ game, soundEnabled: false }))
+  play()
+  act(() => vi.advanceTimersByTime(1100))
+  expect(screen.getByText('黒おばけ', { selector: 'strong' }).parentElement).toHaveTextContent('×6')
+  const fairy = screen.getByRole('button', { name: /妖精を購入/ })
+  fireEvent.click(fairy)
+  expect(screen.getByText('Lv.2')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'MAX' }))
+  fireEvent.click(fairy)
+  expect(fairy).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: /まとめて強化/ }))
+  expect(screen.getAllByRole('button', { name: /は上限です/ })).toHaveLength(4)
+  expect(screen.getByRole('button', { name: /まとめて強化/ })).toBeDisabled()
+  expect(screen.getByText('Infinity')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'もう一度遊ぶ' }))
+  expect(screen.queryByText('クリスタル魚')).toBeNull()
+  expect(screen.getByLabelText('マナ 0')).toBeVisible()
 })
 
 it('旧価格の妖精を持つセーブから、購入済みの分も含めた累計を復元する', () => {
