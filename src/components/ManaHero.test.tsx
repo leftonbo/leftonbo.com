@@ -81,15 +81,19 @@ it('メダルが見えた後、プレステージの解禁前後と次の周で�
   expect(screen.getByTitle('クリスタル魚を毎秒3生産')).toBeVisible()
   view.unmount()
   localStorage.setItem(key, JSON.stringify({ game: { ...state, total: 9e8 }, soundEnabled: true }))
-  play()
+  const nextRound = play()
   expect(screen.getByRole('status')).toHaveTextContent('プレステージすると全ての生産力が上がる')
   const button = screen.getByRole('button', { name: /プレステージ/ })
   const next = button.textContent.match(/リセットして全アイテム倍率 (x[\d.]+)/)?.[1]
   expect(next).toBeDefined()
   fireEvent.click(button)
+  const trehot = nextRound.container.querySelector('.trehot-stage')
+  expect(trehot).toHaveAttribute('data-pose', 'prestige')
   expect(screen.getByText('全アイテム倍率')).toHaveTextContent('全アイテム倍率 ' + next)
   expect(screen.getByRole('status')).toHaveTextContent('Infinity を目指せ！')
   expect(JSON.parse(localStorage.getItem(key)!).game.multiplier).toBeGreaterThan(1)
+  act(() => vi.advanceTimersByTime(1500))
+  expect(trehot).toHaveAttribute('data-pose', 'look')
 })
 
 it('旧価格の妖精を持つセーブから、購入済みの分も含めた累計を復元する', () => {

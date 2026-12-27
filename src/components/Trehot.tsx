@@ -4,16 +4,17 @@ import { shotInterval } from './mana-game'
 import type { TrehotScene } from './trehot-scene'
 
 const art = '/images/trehot.svg'
-export type TrehotPose = 'look' | 'touch' | 'sparkle' | 'dizzy'
+export type TrehotPose = 'look' | 'touch' | 'sparkle' | 'prestige' | 'dizzy'
 
 type TrehotProps = {
   pose: TrehotPose
+  tapId: number
   hint: string
   onTap: () => void
   children?: ReactNode
 }
 
-export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
+export function Trehot({ pose, tapId, hint, onTap, children }: TrehotProps) {
   const [look, setLook] = useState({ x: 0, y: 0 })
   const press = useRepeatPress(onTap, shotInterval)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -49,8 +50,8 @@ export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
   }, [])
 
   useEffect(() => {
-    scene?.update(pose, look.x, look.y)
-  }, [scene, pose, look])
+    scene?.update(pose, look.x, look.y, tapId)
+  }, [scene, pose, look, tapId])
 
   function followPointer(event: PointerEvent<HTMLButtonElement>) {
     if (
@@ -85,7 +86,13 @@ export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
           aria-hidden="true"
         >
           <ellipse cx="0" cy="307" rx="126" ry="14" fill="currentColor" opacity=".12" />
-          <g className="trehot__pose" data-pose={pose} visibility={scene ? 'hidden' : 'visible'}>
+          <g
+            key={scene ? 'model' : tapId}
+            className="trehot__pose"
+            data-pose={pose}
+            data-side={tapId % 2 ? 'left' : 'right'}
+            visibility={scene ? 'hidden' : 'visible'}
+          >
             <use href={art + '#wing'} transform="translate(-139 55) rotate(189) scale(.94)" />
             <use href={art + '#wing'} transform="translate(-157 132) rotate(170) scale(.78)" />
             <use href={art + '#wing'} transform="translate(139 55) rotate(-9) scale(.94)" />
@@ -118,7 +125,18 @@ export function Trehot({ pose, hint, onTap, children }: TrehotProps) {
                     />
                   ))}
                 {pose === 'sparkle' && <use href={art + '#star-eyes'} />}
-                <use href={art + '#mouth'} y="-12" />
+                {pose === 'prestige' ? (
+                  <>
+                    <path
+                      d="M-78 -53Q-49 -115 -20 -53M20 -53Q49 -115 78 -53"
+                      stroke="#2c1d29"
+                      strokeWidth="11"
+                    />
+                    <use href={art + '#mouth-open'} transform="translate(0 -16) scale(.53)" />
+                  </>
+                ) : (
+                  <use href={art + '#mouth'} y="-12" />
+                )}
               </g>
             </g>
             <use href={art + '#button'} y="47" />

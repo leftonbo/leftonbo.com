@@ -46,6 +46,9 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   let targetYaw = yaw
   let targetPitch = pitch
   let lastTime = 0
+  let lastTap = 0
+  let hitTime = -Infinity
+  let prestigeTime = -Infinity
 
   function draw(time: number) {
     const step = reduced.matches
@@ -60,17 +63,30 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
     }
     yaw = approach(yaw, targetYaw)
     pitch = approach(pitch, targetPitch)
-    tilt = approach(tilt, pose === 'dizzy' ? 1.53 : pose === 'touch' ? 0.12 : -0.07)
-    raise = approach(raise, pose === 'sparkle' ? 1 : pose === 'touch' ? 0.22 : 0)
-    pivot.rotation.set(pitch, yaw, tilt, 'YXZ')
-    pivot.position.y = 0.025 * raise - 0.12 * Math.max(0, pitch) - 0.17 * tilt ** 2
-    pivot.scale.setScalar(1 - Math.abs(tilt) * 0.12)
+    const celebrating = pose === 'prestige'
+    const sincePrestige = reduced.matches ? Infinity : Math.max(0, time - prestigeTime)
+    const surprised = celebrating && sincePrestige < 170
+    const hop = celebrating && sincePrestige < 420 ? Math.sin((Math.PI * sincePrestige) / 420) : 0
+    // 表情が変わらない連打中も、タップごとに左右交互に揺らして減衰させる。
+    const elapsed = Math.max(0, time - hitTime)
+    const reacting = !reduced.matches && pose === 'touch' && elapsed < 320
+    const bounce = reacting ? Math.sin(elapsed / 41) * (1 - elapsed / 320) ** 3 : 0
+    const swing = (lastTap % 2 ? -1 : 1) * bounce
+    tilt = approach(tilt, pose === 'dizzy' ? 1.53 : celebrating ? 0.1 : -0.07)
+    raise = approach(raise, pose === 'sparkle' || celebrating ? 1 : pose === 'touch' ? 0.22 : 0)
+    pivot.rotation.set(pitch + 0.12 * bounce, yaw + 0.14 * swing, tilt + 0.29 * swing, 'YXZ')
+    pivot.position.y =
+      0.025 * raise - 0.12 * Math.max(0, pitch) - 0.17 * tilt ** 2 - 0.09 * bounce + 0.07 * hop
+    pivot.scale.setScalar(1 - Math.abs(tilt) * 0.12 - 0.09 * bounce - 0.04 * hop)
+    const arms = Math.min(1, Math.max(0, raise + 0.45 * bounce))
     const weights: Record<string, number> = {
-      Rest: 1 - raise,
-      Raise: raise,
+      Rest: 1 - arms,
+      Raise: arms,
       Hau: Number(pose === 'touch'),
       GuruGuru: Number(pose === 'dizzy'),
       Kirakira: Number(pose === 'sparkle'),
+      Niko: Number(celebrating && !surprised),
+      Mouth_OpenWide: celebrating ? (surprised ? 0.5 : 0.33) : 0,
     }
     for (const mesh of meshes) {
       if (!mesh.morphTargetInfluences) continue
@@ -79,7 +95,7 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
       }
     }
     renderer.render(scene, camera)
-    frame = moving ? requestAnimationFrame(draw) : 0
+    frame = moving || reacting || hop > 0 || surprised ? requestAnimationFrame(draw) : 0
   }
 
   function resize(width: number) {
@@ -92,12 +108,16 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   resize(container.clientWidth)
 
   return {
-    update(next: TrehotPose, x: number, y: number) {
+    update(next: TrehotPose, x: number, y: number, tapId: number) {
+      const now = performance.now()
+      if (next === 'touch' && tapId !== lastTap) hitTime = now
+      lastTap = tapId
+      if (next === 'prestige' && pose !== next) prestigeTime = now
       pose = next
       targetYaw = pose === 'dizzy' ? 0 : x * 0.025 - 0.2
       targetPitch = pose === 'dizzy' ? 0 : y * 0.02
       if (!frame) {
-        lastTime = performance.now()
+        lastTime = now
         frame = requestAnimationFrame(draw)
       }
     },

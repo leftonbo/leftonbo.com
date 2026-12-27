@@ -61,8 +61,9 @@ export function ManaHero({ works, children }: Props) {
   function reactTo(action: 'tap' | 'upgrade' | 'prestige') {
     sound.play(action)
     window.clearTimeout(timeout.current)
-    setFace(action === 'tap' ? 'touch' : 'sparkle')
-    timeout.current = window.setTimeout(() => setFace('look'), action === 'tap' ? 320 : 680)
+    setFace(action === 'tap' ? 'touch' : action === 'upgrade' ? 'sparkle' : 'prestige')
+    const duration = { tap: 320, upgrade: 680, prestige: 1250 }[action]
+    timeout.current = window.setTimeout(() => setFace('look'), duration)
   }
 
   function touch() {
@@ -103,7 +104,7 @@ export function ManaHero({ works, children }: Props) {
         <div className={active ? 'visually-hidden' : undefined} inert={active}>
           {children}
         </div>
-        <Trehot pose={pose} hint={hint} onTap={touch}>
+        <Trehot pose={pose} tapId={drop.id} hint={hint} onTap={touch}>
           {pose === 'touch' && (
             <span key={drop.id} aria-hidden="true" className="mana-drop">
               <ManaIcon />+{formatAmount(drop.amount)}

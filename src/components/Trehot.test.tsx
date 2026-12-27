@@ -15,16 +15,18 @@ it('読み込み中の操作を3Dに引き継ぎ、描画できなくなって�
     finishLoading = resolve
   })
   vi.mocked(createTrehotScene).mockReturnValue(pending)
-  const props = { onTap: vi.fn(), hint: 'トレホットにタッチ' }
+  const props = { onTap: vi.fn(), hint: 'トレホットにタッチ', tapId: 0 }
   const { container, rerender } = render(<Trehot {...props} pose="look" />)
   const button = screen.getByRole('button', { name: 'トレホットにタッチ' })
   const canvas = container.querySelector('canvas')
   if (!canvas) throw new Error('3Dの描画領域がありません。')
-  rerender(<Trehot {...props} pose="touch" />)
+  rerender(<Trehot {...props} pose="touch" tapId={1} />)
   expect(canvas).not.toBeVisible()
   finishLoading(scene)
   await waitFor(() => expect(canvas).toBeVisible())
-  expect(scene.update).toHaveBeenCalledWith('touch', 0, 0)
+  expect(scene.update).toHaveBeenCalledWith('touch', 0, 0, 1)
+  rerender(<Trehot {...props} pose="touch" tapId={2} />)
+  expect(scene.update).toHaveBeenLastCalledWith('touch', 0, 0, 2)
 
   fireEvent(canvas, new Event('webglcontextlost'))
   expect(scene.dispose).toHaveBeenCalledOnce()
