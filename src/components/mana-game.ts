@@ -167,16 +167,13 @@ export function formatAmount(amount: number) {
   const [digits, power] = amount.toExponential(3).split('e+')
   const exponent = Number(power)
   const unit = units[Math.floor(exponent / 4)]
-  if (!unit) return Number(digits) + 'e' + exponent
+  if (!unit) return digits + 'e' + exponent
   const value = Number(digits) * 10 ** (exponent % 4)
-  return Number(value.toPrecision(4)) + unit
+  return value.toPrecision(4) + unit
 }
 
-const rateFormatter = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 1,
-  useGrouping: false,
-})
-
 export function formatRate(amount: number) {
-  return amount < 10000 ? rateFormatter.format(amount) : formatAmount(amount)
+  if (amount >= 10_000) return formatAmount(amount)
+  const rounded = Math.round(amount * 10) / 10
+  return rounded.toFixed(rounded < 10_000 ? 1 : 0)
 }
