@@ -27,7 +27,7 @@ it('読み込み中は何も表示せず、3Dを描画できなくなったと�
   await waitFor(() => expect(canvas).toBeVisible())
   const button = screen.getByRole('button', { name: props.hint })
   expect(container.querySelector('svg use')).toBeNull()
-  expect(scene.update).toHaveBeenCalledWith('touch', 0, 0, 1)
+  await waitFor(() => expect(scene.update).toHaveBeenCalledWith('touch', 0, 0, 1))
   rerender(<Trehot {...props} pose="touch" tapId={2} />)
   expect(scene.update).toHaveBeenLastCalledWith('touch', 0, 0, 2)
 
