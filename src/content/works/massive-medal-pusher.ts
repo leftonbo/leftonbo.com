@@ -15,6 +15,7 @@ export default {
   role: 'collaborator',
   period: '2025',
   firstPublishedAt: '2025-04-13',
+  relatedEdition: { slug: 'vket-real-2026-winter', label: 'VketRealでの展示版を見る' },
   heroMedia: {
     kind: 'image',
     url: '/images/works/massive-medal-pusher/hero.webp',

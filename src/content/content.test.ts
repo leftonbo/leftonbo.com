@@ -11,6 +11,7 @@ const workArticles = import.meta.glob<Work>(['./works/*.ts', '!./works/*.test.ts
 })
 const localWorkImages = import.meta.glob('../../public/images/works/**/*.webp')
 const localContentImages = import.meta.glob('../../public/images/**/*.webp')
+const localVideos = import.meta.glob('../../public/videos/**/*.{mp4,vtt}', { query: '?url' })
 
 const canonicalContent: CanonicalContent = {
   profile: siteProfile,
@@ -280,6 +281,15 @@ describe('コンテンツの整合性', () => {
         { path: 'works.slug', message: `重複しています: ${sourceWork.slug}` },
       ]),
     )
+  })
+
+  it('紹介動画の本体・ポスター・字幕の参照先ファイルが存在する', () => {
+    for (const { video } of works) {
+      if (!video) continue
+      expect(localVideos).toHaveProperty(`../../public${video.url}`)
+      expect(localVideos).toHaveProperty(`../../public${video.captions}`)
+      expect(localWorkImages).toHaveProperty(`../../public${video.poster}`)
+    }
   })
 
   it('サイト内画像の参照先ファイルが存在する', () => {

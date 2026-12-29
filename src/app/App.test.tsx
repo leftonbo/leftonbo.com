@@ -8,31 +8,18 @@ describe('App routes', () => {
   it('renders the top page with the primary journey', () => {
     const { container } = render(<App pathname="/" />)
     expect(screen.getByRole('heading', { level: 1, name: /LefTonbo/ })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'src',
-      '/images/profile.webp',
-    )
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'width',
-      '512',
-    )
-    expect(screen.getByRole('img', { name: 'LefTonboのプロフィールアイコン' })).toHaveAttribute(
-      'height',
-      '512',
-    )
+    expect(screen.getByRole('button', { name: 'トレホットにタッチ' })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: '制作を見る' })[0]).toHaveAttribute(
       'href',
       '/works/',
     )
     expect(screen.getByText('放浪するゲームクリエイター')).toBeInTheDocument()
-    expect(screen.getByText('ゲームづくりを中心に、活動をまとめています。')).toBeInTheDocument()
-    expect(screen.getByText('VRChatワールド、3Dモデル、Webなど。')).toBeInTheDocument()
-    expect(screen.getByText('MAIN WORKS')).toBeInTheDocument()
+    expect(screen.getByText('2004年ごろからゲームをつくっています。')).toBeInTheDocument()
+    expect(screen.getByText('最近はVRChatのワールドや3Dモデルも。')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '代表作' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '掲載作品をすべて見る' })).toHaveClass(
+    expect(screen.getByRole('link', { name: '作品をすべて見る' })).toHaveClass(
       'section-heading-row__action',
     )
-    expect(screen.getByText('WHAT I MAKE')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'つくっているもの' })).toBeInTheDocument()
     expect(screen.queryByText('Official portal & portfolio')).not.toBeInTheDocument()
     expect(
@@ -46,28 +33,42 @@ describe('App routes', () => {
     }
   })
 
-  it('pauses and resumes the decorative wisp parade', async () => {
+  it.each([
+    ['/', /^(MAIN WORKS|WHAT I MAKE|OFFICIAL LINKS)$/],
+    ['/works/', /^(Works|Index)$/],
+    ['/profile/', /^(Profile|About|History|Practice|Activity areas|Official destinations)$/],
+    ['/works/light-trail/', /^(Details|Introduction|Visual archive)$/],
+    ['/works/biter-spectre/', /^Video$/],
+    ['/works/vket-2025-summer/', /^Event post$/],
+  ] as const)('%s で見出しに英語の装飾文を添えない', (pathname, label) => {
+    render(<App pathname={pathname} />)
+    expect(screen.queryAllByText(label)).toHaveLength(0)
+  })
+
+  it('トレホットに触れたときだけゲームを開き、次の仲間までを表示する', async () => {
     const user = userEvent.setup()
-    const { container } = render(<App pathname="/" />)
-    const control = screen.getByRole('button', { name: '火の玉のアニメーションを停止' })
-
-    expect(control).toHaveAttribute('aria-pressed', 'false')
-    expect(container.querySelector('.hero-wisps__stage')).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelectorAll('.hero-wisp')).toHaveLength(8)
-
-    await user.click(control)
-    expect(screen.getByRole('button', { name: '火の玉のアニメーションを再生' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(container.querySelector('.hero-wisps')).toHaveClass('hero-wisps--paused')
-
-    await user.click(screen.getByRole('button', { name: '火の玉のアニメーションを再生' }))
-    expect(screen.getByRole('button', { name: '火の玉のアニメーションを停止' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
-    expect(container.querySelector('.hero-wisps')).not.toHaveClass('hero-wisps--paused')
+    render(<App pathname="/" />)
+    const trehot = screen.getByRole('button', { name: 'トレホットにタッチ' })
+    expect(screen.queryByText('妖精')).not.toBeInTheDocument()
+    await user.click(trehot)
+    expect(screen.getByLabelText('マナ 1')).toBeVisible()
+    expect(screen.queryByText('クリスタル魚')).not.toBeInTheDocument()
+    const fairy = screen.getByRole('button', { name: /妖精を購入/ })
+    expect(fairy).toBeEnabled()
+    expect(fairy).toHaveAccessibleName(/貯まり次第購入/)
+    await user.keyboard('{Enter} ')
+    expect(screen.getByLabelText('マナ 3')).toBeVisible()
+    for (let i = 3; i < 10; i++) await user.click(trehot)
+    await user.click(fairy)
+    const game = within(screen.getByRole('group', { name: 'トレホットのマナ集め' }))
+    expect(game.getByRole('link', { name: /Infiroad/ })).toHaveAttribute('href', '/works/infiroad/')
+    expect(screen.getByText('クリスタル魚')).toBeVisible()
+    expect(screen.queryByText('黒おばけ')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /自己紹介に戻る/ }))
+    expect(screen.queryByText('妖精')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /LefTonbo/ })).toBeVisible()
+    await user.click(trehot)
+    expect(screen.getByText('クリスタル魚')).toBeVisible()
   })
 
   it('renders the profile without an activity policy section', () => {
@@ -75,10 +76,18 @@ describe('App routes', () => {
 
     expect(screen.getByRole('heading', { name: 'つくっている人' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '活動の歩み' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Unityで「Infiroad」/ })).toHaveAttribute(
+      'href',
+      '/works/infiroad/',
+    )
+    expect(screen.getByRole('link', { name: /「でかプ」が新宿へ/ })).toHaveAttribute(
+      'href',
+      '/works/vket-real-2026-winter/',
+    )
     expect(screen.getByRole('heading', { name: '制作環境' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: '活動について' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '制作しているもの' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '公式の行き先' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'リンクと連絡先' })).toBeInTheDocument()
   })
 
   it('renders a detail page with an official destination and concise details', () => {

@@ -56,6 +56,7 @@ export const workRoles = [
   'self-produced',
   'model-creator',
   'collaborator',
+  'production-support',
   'programming-support',
   'pending-confirmation',
   'exhibitor',
@@ -113,6 +114,14 @@ export interface Work {
   readonly gameDetails?: GameDetails
   readonly vketExhibition?: VketExhibition
   readonly heroMedia: WorkMedia | null
+  readonly relatedSlugs?: readonly string[]
+  readonly relatedEdition?: { readonly slug: string; readonly label: string }
+  readonly video?: {
+    readonly url: string
+    readonly poster: string
+    readonly captions: string
+    readonly description: string
+  }
   readonly media: readonly WorkMedia[]
   readonly featuredOrder: number | null
   readonly links: readonly WorkLink[]
@@ -122,6 +131,7 @@ export interface Work {
 }
 
 export interface ProfileHistoryEntry {
+  readonly workSlug?: Work['slug']
   readonly period: string
   readonly title: string
   readonly description: string
@@ -210,6 +220,7 @@ export interface HomePrimaryLink {
 }
 
 export interface HomeContent {
+  readonly highlights: readonly { slug: Work['slug']; label: string; detail: string }[]
   readonly introduction: readonly string[]
   readonly activities: readonly HomeActivityPresentation[]
   readonly primaryLinks: readonly HomePrimaryLink[]

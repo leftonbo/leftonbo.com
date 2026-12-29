@@ -70,6 +70,12 @@ async function verifyHtml() {
   return htmlFiles.length
 }
 
+async function verifyNoSourceModels() {
+  const files = await readdir(DIST_DIR, { recursive: true })
+  const model = files.find((file) => /\.(glb|gltf|fbx|blend|vrm)$/i.test(file))
+  if (model) fail(`dist contains an unencrypted 3D model: ${model}`)
+}
+
 async function verifyMachineReadableFiles() {
   const worksJsonPath = resolve(DIST_DIR, 'data/works.json')
   const llmsPath = resolve(DIST_DIR, 'llms.txt')
@@ -113,16 +119,13 @@ async function verifyFontCss() {
     .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
     .map((entry) => resolve(DIST_ASSETS_DIR, entry.name))
   const css = (await Promise.all(cssFiles.map((file) => readFile(file, 'utf8')))).join('\n')
-  const notoFontFaces = css.match(
-    /@font-face\{[^}]*font-family:(?:["']Noto Sans JP Variable["']|Noto Sans JP Variable);[^}]*\}/g,
-  )
-
-  if (!notoFontFaces?.length) {
-    fail('generated CSS does not contain Noto Sans JP Variable font faces')
-  }
-
-  if (notoFontFaces.some((fontFace) => !fontFace.includes('font-display:swap'))) {
-    fail('generated Noto Sans JP CSS must use font-display: swap')
+  const fontFaces = css.match(/@font-face\{[^}]*\}/g) ?? []
+  for (const family of ['M PLUS 2 Variable', 'RocknRoll One']) {
+    const faces = fontFaces.filter((face) => face.includes(family))
+    if (!faces.length) fail(`generated CSS does not contain ${family} font faces`)
+    if (faces.some((face) => !face.includes('font-display:swap'))) {
+      fail(`generated ${family} CSS must use font-display: swap`)
+    }
   }
 
   if (css.includes('font-display:optional')) {
@@ -132,6 +135,7 @@ async function verifyFontCss() {
 
 async function main() {
   const htmlCount = await verifyHtml()
+  await verifyNoSourceModels()
   await verifyMachineReadableFiles()
   await verifyHeaders()
   await verifyFontCss()

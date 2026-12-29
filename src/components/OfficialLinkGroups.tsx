@@ -1,5 +1,5 @@
-import { Card } from 'react-bootstrap'
 import { linkCategoryLabels } from '../app/presentation'
+import { Card } from 'react-bootstrap'
 import type { ExternalLink as ExternalLinkData, ExternalLinkCategory } from '../content/types'
 import { ExternalLink } from './ExternalLink'
 import { OfficialLinkIcon } from './OfficialLinkIcon'
@@ -58,7 +58,7 @@ export function OfficialLinkGroups({ links }: OfficialLinkGroupsProps) {
                   <Card as={ExternalLink} className="official-link-card" href={link.url}>
                     <OfficialLinkIcon linkId={link.id} category={link.category} />
                     <span className="official-link-card__copy">
-                      <small>{linkCategoryLabels[link.category]}</small>
+                      <span className="visually-hidden">{linkCategoryLabels[link.category]} </span>
                       <strong>{link.label}</strong>
                     </span>
                   </Card>

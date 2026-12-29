@@ -67,7 +67,7 @@ export function SiteShell({
         <div className="container site-footer__grid">
           <div>
             <p className="site-footer__name">{canonicalName}</p>
-            <p className="site-footer__note">制作と活動の公式ポータル</p>
+            <a href="#main-content">ページの先頭へ ↑</a>
           </div>
           <div>
             <p className="data-label">サイト更新日</p>
@@ -76,14 +76,17 @@ export function SiteShell({
             </p>
           </div>
           <nav aria-label="フッターナビゲーション">
-            <ul className="site-footer__links">
-              <li>
-                <a href="/data/works.json">作品データ（JSON）</a>
-              </li>
-              <li>
-                <a href="/llms.txt">llms.txt</a>
-              </li>
-            </ul>
+            <details>
+              <summary>作品データ</summary>
+              <ul className="site-footer__links">
+                <li>
+                  <a href="/data/works.json">作品データ（JSON）</a>
+                </li>
+                <li>
+                  <a href="/llms.txt">llms.txt</a>
+                </li>
+              </ul>
+            </details>
           </nav>
         </div>
       </footer>

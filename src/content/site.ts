@@ -8,36 +8,38 @@ export const siteProfile = {
   tagline: '放浪するゲームクリエイター',
   summary: 'ゲーム制作を中心にこれまでの活動をまとめています',
   introduction: [
-    '2004年ごろにゲーム制作に振れる。現在はUnityを中心に、ゲームやVRChatワールドなど、さまざまな場所でゲーム制作に関わっている。',
+    'ゲーム制作に初めて触れたのは2004年ごろ。今はUnityでゲームやVRChatのワールドをつくっている。ときどき、おばけのアバターも。',
   ],
   craft:
     'ゲーム制作では操作の手触りと、動かしたときの爽快感を大切にしている。細かなところまで気を配るほうだけど、実装に集中しているときはあまり気にしていないかも。',
   history: [
     {
       period: '2004年ごろ',
-      title: 'ゲーム制作を始める',
-      description:
-        'Tonyu Systemを使ってゲーム制作を開始。最初にリリースした作品は「スーパーブロック崩し」。',
+      title: '最初のゲームを公開',
+      description: 'Tonyu Systemで「スーパーブロック崩し」をつくった。',
     },
     {
       period: '2015年ごろ',
-      title: 'Unityでの制作へ',
-      description: 'Unityに触れ、本格的にUnityでのゲーム制作を始める。',
+      title: 'Unityで「Infiroad」を制作',
+      workSlug: 'infiroad',
+      description: '勇者と仲間が無限回廊を進むクリッカーゲーム。',
     },
     {
       period: '2019年',
       title: 'VRChatに触れる',
-      description: 'VRヘッドセットの入手をきっかけに、VRChatに触れるようになる。',
+      description: 'きっかけは、VRヘッドセットを手に入れたこと。',
     },
     {
       period: '2020年',
-      title: 'VRChatワールド制作を始める',
-      description: 'Udonの登場をきっかけに、VRChat向けのワールド制作を始める。',
+      title: 'Udonが登場',
+      description: 'VRChatで遊べるワールドをつくり始めた。',
     },
     {
-      period: '現在',
-      title: '場所を越えてゲーム制作に関わる',
-      description: 'さまざまな場所で、ゲーム制作に関わる活動を続けている。',
+      period: '2026年',
+      title: '「でかプ」が新宿へ',
+      workSlug: 'vket-real-2026-winter',
+      description:
+        'VketRealのGameVketブースで遊べるように、展示版のワールド制作とUdonの実装を手伝った。',
     },
   ],
   tools: [
@@ -47,7 +49,7 @@ export const siteProfile = {
     { label: 'イラスト', items: ['Clip Studio Paint'] },
     { label: '3Dモデリング', items: ['Blender'] },
   ],
-  updatedAt: '2026-08-23',
+  updatedAt: '2026-12-27',
   sources: [
     {
       label: 'GitHub',

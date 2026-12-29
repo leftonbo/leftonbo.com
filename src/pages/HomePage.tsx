@@ -1,6 +1,6 @@
 import { Button, Card } from 'react-bootstrap'
+import { ManaHero } from '../components/ManaHero'
 import { ExternalLink } from '../components/ExternalLink'
-import { HeroWispParade } from '../components/HeroWispParade'
 import { OfficialLinkIcon } from '../components/OfficialLinkIcon'
 import { UiIcon } from '../components/UiIcon'
 import { WorkCard } from '../components/WorkCard'
@@ -40,62 +40,40 @@ export function HomePage({
 
   return (
     <>
-      <section className="hero">
-        <HeroWispParade />
-        <div className="container hero__foreground">
-          <div className="hero__content">
-            <div className="hero__identity">
-              <img
-                className="hero__avatar"
-                src="/images/profile.webp"
-                alt={`${profile.name}のプロフィールアイコン`}
-                width="512"
-                height="512"
-                loading="eager"
-                decoding="async"
-              />
-              <h1>
-                <span>{profile.name}</span>
-                <small>{profile.reading}</small>
-              </h1>
-            </div>
-            <p className="hero__tagline">{profile.tagline}</p>
-            <div className="hero__introduction">
-              {homeContent.introduction.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="hero__actions">
-              <Button role="link" variant="hero-primary" className="action-link" href="/works/">
-                制作を見る
-                <UiIcon name="arrow-right" width="16" height="16" />
-              </Button>
-              <Button role="link" variant="hero-secondary" className="action-link" href="/profile/">
-                プロフィール
-              </Button>
-            </div>
+      <ManaHero works={entranceWorks}>
+        <div className="hero__content">
+          <h1>
+            <span>{profile.name}</span>
+            <small>{profile.reading}</small>
+          </h1>
+          <p className="hero__tagline">{profile.tagline}</p>
+          <div className="hero__introduction">
+            {homeContent.introduction.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+          <div className="hero__actions">
+            <Button role="link" variant="hero-primary" className="action-link" href="/works/">
+              制作を見る
+              <UiIcon name="arrow-right" width="16" height="16" />
+            </Button>
+            <a className="hero__profile" href="/profile/">
+              プロフィール
+            </a>
           </div>
         </div>
-      </section>
+      </ManaHero>
 
       <section className="section-shell section-shell--surface" aria-labelledby="entrance-title">
         <div className="container">
           <div className="section-heading-row">
-            <div>
-              <p className="section-kicker">MAIN WORKS</p>
-              <h2 className="section-title" id="entrance-title">
-                代表作
-              </h2>
-            </div>
-            <Button
-              role="link"
-              variant="primary"
-              className="action-link section-heading-row__action"
-              href="/works/"
-            >
-              掲載作品をすべて見る
+            <h2 className="section-title" id="entrance-title">
+              代表作
+            </h2>
+            <a className="text-link-arrow section-heading-row__action" href="/works/">
+              作品をすべて見る
               <UiIcon name="arrow-right" width="16" height="16" />
-            </Button>
+            </a>
           </div>
           <ul className="work-card-grid work-card-grid--featured" aria-label="代表作">
             {entranceWorks.map((work) => (
@@ -107,83 +85,102 @@ export function HomePage({
         </div>
       </section>
 
-      <section className="section-shell" aria-labelledby="activity-title">
-        <div className="container">
-          <div className="section-heading-row section-heading-row--compact">
-            <div>
-              <p className="section-kicker">WHAT I MAKE</p>
+      <div className="section-shell">
+        <div className="container home-directory">
+          <section aria-labelledby="highlights-title">
+            <h2 className="section-title" id="highlights-title">
+              2026年の出展と新作
+            </h2>
+            <ul className="home-highlights">
+              {homeContent.highlights.map(({ slug, label, detail }) => {
+                const work = getRequiredItem(workBySlug, slug, 'home.highlights.' + slug)
+                return (
+                  <li key={slug}>
+                    <a href={`/works/${slug}/`}>
+                      {work.heroMedia && (
+                        <img
+                          loading="lazy"
+                          src={work.heroMedia.url}
+                          alt=""
+                          width="320"
+                          height="180"
+                        />
+                      )}
+                      <strong>{label}</strong>
+                      <span>{detail}</span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+          <section aria-labelledby="activity-title">
+            <div className="section-heading-row section-heading-row--compact">
               <h2 className="section-title" id="activity-title">
                 つくっているもの
               </h2>
             </div>
-          </div>
-          <ul className="activity-card-grid">
-            {homeContent.activities.map((presentation) => {
-              const area = getRequiredItem(
-                activityAreaById,
-                presentation.areaId,
-                `home.activities.${presentation.areaId}`,
-              )
-              const isWorksDestination = presentation.kind === 'works'
-              const href = isWorksDestination
-                ? `/works/?category=${presentation.category}#work-index`
-                : getRequiredUrl(area.url, `activityAreas.${area.id}.url`)
-              const previewWorks = isWorksDestination
-                ? presentation.workSlugs.map((slug) =>
-                    getRequiredItem(
-                      workBySlug,
-                      slug,
-                      `home.activities.${presentation.areaId}.${slug}`,
-                    ),
-                  )
-                : undefined
-              const destinationLabel = isWorksDestination
-                ? `${presentation.workSlugs.length}作品を見る`
-                : presentation.destinationLabel
-              const cardContent = (
-                <>
-                  <ActivityVisual
-                    image={isWorksDestination ? undefined : presentation.image}
-                    works={previewWorks}
-                  />
-                  <span className="activity-card__copy">
-                    <strong>{presentation.label}</strong>
-                    <span>{destinationLabel}</span>
-                  </span>
-                </>
-              )
+            <ul className="activity-card-grid">
+              {homeContent.activities.map((presentation) => {
+                const area = getRequiredItem(
+                  activityAreaById,
+                  presentation.areaId,
+                  `home.activities.${presentation.areaId}`,
+                )
+                const isWorksDestination = presentation.kind === 'works'
+                const href = isWorksDestination
+                  ? `/works/?category=${presentation.category}#work-index`
+                  : getRequiredUrl(area.url, `activityAreas.${area.id}.url`)
+                const previewWorks = isWorksDestination
+                  ? presentation.workSlugs.map((slug) =>
+                      getRequiredItem(
+                        workBySlug,
+                        slug,
+                        `home.activities.${presentation.areaId}.${slug}`,
+                      ),
+                    )
+                  : undefined
+                const cardContent = (
+                  <>
+                    <ActivityVisual
+                      image={isWorksDestination ? undefined : presentation.image}
+                      works={previewWorks}
+                    />
+                    <span className="activity-card__copy">
+                      <strong>{presentation.label}</strong>
+                      {!isWorksDestination && <span>{presentation.destinationLabel}</span>}
+                    </span>
+                  </>
+                )
 
-              return (
-                <li
-                  key={presentation.areaId}
-                  data-size={previewWorks?.length === 3 ? 'wide' : 'standard'}
-                >
-                  {isWorksDestination ? (
-                    <Card as="a" className="activity-card" href={href}>
-                      {cardContent}
-                      <UiIcon name="arrow-right" width="18" height="18" />
-                    </Card>
-                  ) : (
-                    <Card as={ExternalLink} className="activity-card" href={href}>
-                      {cardContent}
-                    </Card>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                return (
+                  <li key={presentation.areaId}>
+                    {isWorksDestination ? (
+                      <Card as="a" className="activity-card" href={href}>
+                        {cardContent}
+                        <UiIcon name="arrow-right" width="18" height="18" />
+                      </Card>
+                    ) : (
+                      <Card as={ExternalLink} className="activity-card" href={href}>
+                        {cardContent}
+                      </Card>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <a className="text-link-arrow" href="/works/?category=vket#work-index">
+              これまでのVket出展 <UiIcon name="arrow-right" width="16" height="16" />
+            </a>
+          </section>
         </div>
-      </section>
-
+      </div>
       <section className="section-shell section-shell--surface" aria-labelledby="links-title">
         <div className="container links-preview-home">
           <div className="section-heading-row section-heading-row--compact">
-            <div>
-              <p className="section-kicker">OFFICIAL LINKS</p>
-              <h2 className="section-title" id="links-title">
-                公式リンク
-              </h2>
-            </div>
+            <h2 className="section-title" id="links-title">
+              公式リンク
+            </h2>
             <a className="text-link-arrow" href="/profile/#official-links">
               すべて見る
               <UiIcon name="arrow-right" width="16" height="16" />

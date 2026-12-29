@@ -7,27 +7,27 @@ import { works } from '../content/works'
 import { HomePage } from './HomePage'
 
 describe('HomePage', () => {
-  it('作品数から活動カードの案内を生成する', () => {
-    const workActivity = homeContent.activities.find((activity) => activity.kind === 'works')
-    if (!workActivity) throw new Error('検証元のホーム設定がありません。')
-    const testHomeContent = {
-      ...homeContent,
-      activities: [{ ...workActivity, workSlugs: workActivity.workSlugs.slice(0, 2) }],
-    } satisfies HomeContent
-
+  it('活動カードはカテゴリ名だけで一覧へ案内し、外部サイトの案内は残す', () => {
     render(
       <HomePage
         profile={siteProfile}
         activityAreas={activityAreas}
         works={works}
         externalLinks={externalLinks}
-        homeContent={testHomeContent}
+        homeContent={homeContent}
       />,
     )
 
-    expect(
-      screen.getByRole('link', { name: new RegExp(`${workActivity.label}\\s*2作品を見る`) }),
-    ).toHaveAttribute('href', `/works/?category=${workActivity.category}#work-index`)
+    for (const activity of homeContent.activities) {
+      if (activity.kind === 'works') {
+        expect(screen.getByRole('link', { name: activity.label })).toHaveAttribute(
+          'href',
+          `/works/?category=${activity.category}#work-index`,
+        )
+      } else {
+        expect(screen.getByText(activity.destinationLabel)).toBeInTheDocument()
+      }
+    }
   })
 
   it('必須の参照先が欠けている場合は明示的に失敗する', () => {

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import '@fontsource-variable/noto-sans-jp/wght.css'
+import '@fontsource-variable/m-plus-2/wght.css'
+import '@fontsource/rocknroll-one/400.css'
 import './styles/bootstrap.scss'
 import { App } from './app/App'
 import { createPageMetadata, type PageMetadata } from './app/metadata'

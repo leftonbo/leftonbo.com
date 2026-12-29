@@ -25,19 +25,19 @@ export default {
     {
       kind: 'image',
       url: '/images/works/go-and-battle/gallery-02.webp',
-      alt: 'Go and Battle!のスクリーンショット 2',
+      alt: '石造りの町でグラネとライズが向かい合う戦闘画面',
       credit: null,
     },
     {
       kind: 'image',
       url: '/images/works/go-and-battle/gallery-03.webp',
-      alt: 'Go and Battle!のスクリーンショット 3',
+      alt: '色分けされたマスが草地を巡るすごろくの盤面',
       credit: null,
     },
     {
       kind: 'image',
       url: '/images/works/go-and-battle/gallery-04.webp',
-      alt: 'Go and Battle!のスクリーンショット 4',
+      alt: '夕暮れの山を背景にグラネと修行人が戦う場面',
       credit: null,
     },
   ],

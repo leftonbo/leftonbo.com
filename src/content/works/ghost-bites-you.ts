@@ -8,6 +8,7 @@ export default {
   introduction: [
     'がぶがぶスペクターに追いかけられながら鍵を集め、脱出を目指すVRChatのゲームワールド。現在は公開を終了している。',
   ],
+  relatedSlugs: ['obake-grabs-you'],
   category: 'vrchat-world',
   status: 'archived',
   role: 'self-produced',

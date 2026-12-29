@@ -10,6 +10,16 @@ function getWork(id: string) {
 }
 
 describe('WorkDetailPage', () => {
+  it('リメイクの紹介から、もとになった二作品へ移動できる', () => {
+    render(<WorkDetailPage work={getWork('obake-grabs-you')} works={works} />)
+    const links = within(screen.getByRole('list', { name: '関連作品' }))
+    for (const slug of ['ghost-licks-you', 'ghost-bites-you']) {
+      expect(links.getByRole('link', { name: new RegExp(getWork(slug).title) })).toHaveAttribute(
+        'href',
+        '/works/' + slug + '/',
+      )
+    }
+  })
   it('uses the dedicated hero image without repeating it in the gallery', () => {
     const work = getWork('light-trail')
     render(<WorkDetailPage work={work} works={works} />)
@@ -19,7 +29,55 @@ describe('WorkDetailPage', () => {
     expect(
       document.querySelectorAll(`.work-gallery img[src="${work.heroMedia?.url}"]`),
     ).toHaveLength(0)
-    expect(screen.getAllByText(work.media[0]?.alt ?? '')).not.toHaveLength(0)
+    const gallery = screen.getByRole('region', { name: '作品画像' })
+    expect(gallery.querySelector('figcaption')).toBeNull()
+    for (const media of work.media) {
+      expect(within(gallery).getByRole('img', { name: media.alt })).toHaveAttribute(
+        'src',
+        media.url,
+      )
+      expect(within(gallery).queryByText(media.alt)).not.toBeInTheDocument()
+    }
+  })
+
+  it('旧サイトで説明のある画像だけにキャプションを付け、連番は表示しない', () => {
+    render(<WorkDetailPage work={getWork('infiroad')} works={works} />)
+
+    const gallery = screen.getByRole('region', { name: '作品画像' })
+    const figures = within(gallery).getAllByRole('figure')
+    expect(figures).toHaveLength(3)
+    expect(figures[0]).toHaveTextContent('強力な効果をもつレリック')
+    expect(figures[1]).toHaveTextContent(/^$/)
+    expect(figures[2]).toHaveTextContent('キミは無限に続く道をどこまで進むことができるかな？')
+    expect(gallery).not.toHaveTextContent(/IMAGE \d+/)
+  })
+
+  it('キャプションがなくても画像のクレジットを残す', () => {
+    const work = getWork('light-trail')
+    const media = work.media.slice(0, 1).map((image) => ({ ...image, credit: '撮影者' }))
+    render(<WorkDetailPage work={{ ...work, media }} works={works} />)
+
+    expect(screen.getByRole('figure')).toHaveTextContent(/^撮影者$/)
+  })
+
+  it.each(['ghost-bites-you', 'ghost-licks-you', 'fluffy-wants-gem'])(
+    '%s の公開先に無効な公開終了ボタンを表示する',
+    (id) => {
+      render(<WorkDetailPage work={getWork(id)} works={works} />)
+
+      const button = screen.getByRole('button', { name: '公開終了' })
+      expect(button).toBeDisabled()
+      expect(button).not.toHaveAttribute('href')
+      expect(button.closest('.work-detail__actions')).not.toBeNull()
+      expect(screen.getByText(/現在は公開を終了している/)).toBeInTheDocument()
+    },
+  )
+
+  it('アーカイブ済みでも配布先があればリンクを残す', () => {
+    render(<WorkDetailPage work={getWork('ball-maze')} works={works} />)
+
+    expect(screen.getByRole('link', { name: '作品をダウンロード' })).toBeInTheDocument()
+    expect(screen.queryByText('公開終了')).not.toBeInTheDocument()
   })
 
   it('shows the default work mark when a work has no images', () => {
@@ -142,17 +200,90 @@ describe('WorkDetailPage', () => {
     expect(screen.getByText('2023年12月2日')).toHaveAttribute('datetime', '2023-12-02')
   })
 
-  it('shows an unlinked pending world for Vket 2026 Summer', () => {
+  it('夏の出展からEX-Volcanoの公開ワールドへ案内する', () => {
     render(<WorkDetailPage work={getWork('vket-2026-summer')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatで展示ワールドを開く' })).toHaveAttribute(
+      'href',
+      getWork('vket-2026-summer').vketExhibition?.world.url,
+    )
+    expect(screen.getByRole('link', { name: /VOLTAGER - EX-Volcano/ })).toHaveAttribute(
+      'href',
+      'https://vrchat.com/home/world/wrld_a73461b0-e145-4d62-b7ec-23af56868af0/info',
+    )
+    expect(screen.queryByText('Public Link 未公開')).not.toBeInTheDocument()
+  })
+
+  it('Obake Grabs Youから本人確認済みのワールドを開ける', () => {
+    render(<WorkDetailPage work={getWork('obake-grabs-you')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatでワールドを開く' })).toHaveAttribute(
+      'href',
+      'https://vrchat.com/home/launch?worldId=wrld_ac956402-b79c-497b-881a-2bea76be0020',
+    )
+    expect(screen.getByText(/Ghost Licks You.*Ghost Bites You/)).toBeInTheDocument()
+  })
+
+  it('冬の個人出展とGameVketの展示を区別し、展示ワールドは未公開と示す', () => {
+    render(<WorkDetailPage work={getWork('vket-2026-winter')} works={works} />)
+    expect(screen.getByRole('link', { name: /開催時の投稿をXで見る/ })).toHaveAttribute(
+      'href',
+      'https://x.com/LefTonbo/status/2129079529910218995',
+    )
+    expect(screen.queryByText(/GameVket/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Vket出展者ページを見る/ })).toHaveAttribute(
+      'href',
+      'https://vket.com/2026Winter/exhibitor/2481',
+    )
 
     const worldRow = screen.getByText('出展ワールド').closest('div')
     if (!worldRow) throw new Error('出展ワールド行がありません。')
 
-    expect(
-      within(worldRow).getByText('VOLTAGER - EX-Volcano', { exact: false }),
-    ).toBeInTheDocument()
+    expect(within(worldRow).getByText('くらい広場', { exact: false })).toBeInTheDocument()
     expect(within(worldRow).getByText('Public Link 未公開')).toBeInTheDocument()
     expect(within(worldRow).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('でかプの通常版と展示版をそれぞれの記事から行き来できる', () => {
+    const { rerender } = render(
+      <WorkDetailPage work={getWork('massive-medal-pusher')} works={works} />,
+    )
+    expect(screen.getByRole('link', { name: 'VketRealでの展示版を見る' })).toHaveAttribute(
+      'href',
+      '/works/vket-real-2026-winter/',
+    )
+    rerender(<WorkDetailPage work={getWork('vket-real-2026-winter')} works={works} />)
+    expect(screen.getByRole('link', { name: 'VRChatで遊べる通常版を見る' })).toHaveAttribute(
+      'href',
+      '/works/massive-medal-pusher/',
+    )
+  })
+
+  it('VketRealの写真を区別し、紹介動画の読み込みは再生まで待つ', () => {
+    const { container } = render(
+      <WorkDetailPage work={getWork('vket-real-2026-winter')} works={works} />,
+    )
+    expect(screen.getByRole('img', { name: /ポスターとプレイ画面/ })).toBeInTheDocument()
+    expect(screen.getByText('設営時の様子')).toBeInTheDocument()
+    const video = container.querySelector('video')
+    expect(video).toHaveAttribute('controls')
+    expect(video).toHaveAttribute('preload', 'none')
+    expect(video).not.toHaveAttribute('autoplay')
+    expect(video?.querySelector('track[kind=captions]')).toHaveAttribute('srclang', 'ja')
+  })
+
+  it('VketRealの展示版はでかプチームへの制作協力として紹介する', () => {
+    const work = { ...getWork('vket-real-2026-winter'), heroMedia: null }
+    const { container } = render(<WorkDetailPage work={work} works={works} />)
+    expect(container.querySelector('.work-detail__visual')).not.toBeInTheDocument()
+    expect(screen.getByText('制作協力')).toBeInTheDocument()
+    expect(screen.queryByText('出展ワールド')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /GameVketの展示告知/ })).toHaveAttribute(
+      'href',
+      'https://x.com/pika1102_/status/2133895028728816119',
+    )
+    expect(screen.getByRole('link', { name: /開催時の投稿をXで見る/ })).toHaveAttribute(
+      'href',
+      'https://x.com/LefTonbo/status/2134169321018700051',
+    )
   })
 
   it('shows only the world for Vket 2022 Summer', () => {
