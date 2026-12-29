@@ -70,6 +70,12 @@ async function verifyHtml() {
   return htmlFiles.length
 }
 
+async function verifyNoSourceModels() {
+  const files = await readdir(DIST_DIR, { recursive: true })
+  const model = files.find((file) => /\.(glb|gltf|fbx|blend|vrm)$/i.test(file))
+  if (model) fail(`dist contains an unencrypted 3D model: ${model}`)
+}
+
 async function verifyMachineReadableFiles() {
   const worksJsonPath = resolve(DIST_DIR, 'data/works.json')
   const llmsPath = resolve(DIST_DIR, 'llms.txt')
@@ -129,6 +135,7 @@ async function verifyFontCss() {
 
 async function main() {
   const htmlCount = await verifyHtml()
+  await verifyNoSourceModels()
   await verifyMachineReadableFiles()
   await verifyHeaders()
   await verifyFontCss()

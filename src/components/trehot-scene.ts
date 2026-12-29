@@ -2,14 +2,12 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
-  Mesh,
-  MeshStandardMaterial,
   OrthographicCamera,
   Scene,
   WebGLRenderer,
 } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { TrehotPose } from './Trehot'
+import { loadTrehotModel } from './trehot-model'
 
 export type TrehotScene = Awaited<ReturnType<typeof createTrehotScene>>
 
@@ -17,8 +15,7 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   const container = canvas.parentElement
   if (!container) throw new Error('トレホットの表示領域がありません。')
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
-  const loader = new GLTFLoader()
-  const { scene: body } = await loader.loadAsync('/models/trehot.glb').catch((error: unknown) => {
+  const body = await loadTrehotModel().catch((error: unknown) => {
     renderer.dispose()
     throw error
   })
@@ -32,10 +29,6 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
   pivot.add(body)
   scene.add(pivot, light, new HemisphereLight(0xfffaff, 0xffdada, 1.83))
 
-  const meshes: Mesh[] = []
-  body.traverse((node) => {
-    if (node instanceof Mesh) meshes.push(node)
-  })
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0
   let pose: TrehotPose = 'look'
@@ -79,21 +72,15 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
       0.025 * raise - 0.12 * Math.max(0, pitch) - 0.17 * tilt ** 2 - 0.09 * bounce + 0.07 * hop
     pivot.scale.setScalar(1 - Math.abs(tilt) * 0.12 - 0.09 * bounce - 0.04 * hop)
     const arms = Math.min(1, Math.max(0, raise + 0.45 * bounce))
-    const weights: Record<string, number> = {
-      Rest: 1 - arms,
-      Raise: arms,
-      Hau: Number(pose === 'touch'),
-      GuruGuru: Number(pose === 'dizzy'),
-      Kirakira: Number(pose === 'sparkle'),
-      Niko: Number(celebrating && !surprised),
-      Mouth_OpenWide: celebrating ? (surprised ? 0.5 : 0.33) : 0,
-    }
-    for (const mesh of meshes) {
-      if (!mesh.morphTargetInfluences) continue
-      for (const [name, index] of Object.entries(mesh.morphTargetDictionary ?? {})) {
-        mesh.morphTargetInfluences[index] = weights[name] ?? 0
-      }
-    }
+    // 並びは scripts/pack-trehot.mjs が書き出す変形の順番と一致させる。
+    body.morphTargetInfluences = [
+      arms,
+      Number(pose === 'touch'), // Hau
+      Number(pose === 'dizzy'), // GuruGuru
+      Number(pose === 'sparkle'), // Kirakira
+      Number(celebrating && !surprised), // Niko
+      celebrating ? (surprised ? 0.5 : 0.33) : 0, // Mouth_OpenWide
+    ]
     renderer.render(scene, camera)
     frame = moving || reacting || hop > 0 || surprised ? requestAnimationFrame(draw) : 0
   }
@@ -124,15 +111,9 @@ export async function createTrehotScene(canvas: HTMLCanvasElement) {
     dispose() {
       observer.disconnect()
       cancelAnimationFrame(frame)
-      const materials = new Set<MeshStandardMaterial>()
-      for (const mesh of meshes) {
-        mesh.geometry.dispose()
-        if (mesh.material instanceof MeshStandardMaterial) materials.add(mesh.material)
-      }
-      for (const material of materials) {
-        material.map?.dispose()
-        material.dispose()
-      }
+      body.geometry.dispose()
+      body.material.map?.dispose()
+      body.material.dispose()
       renderer.dispose()
     },
   }
