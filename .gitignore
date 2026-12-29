@@ -20,6 +20,9 @@ output/
 *.tsbuildinfo
 .DS_Store
 
+# Claude Code desktop preview settings
+.claude/launch.json
+
 # VSCode
 .vscode/
 
