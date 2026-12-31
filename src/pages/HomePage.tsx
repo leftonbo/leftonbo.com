@@ -113,6 +113,10 @@ export function HomePage({
                 )
               })}
             </ul>
+            <a className="text-link-arrow mt-4" href="/2026/">
+              2026年のふりかえり
+              <UiIcon name="arrow-right" width="16" height="16" />
+            </a>
           </section>
           <section aria-labelledby="activity-title">
             <div className="section-heading-row section-heading-row--compact">
