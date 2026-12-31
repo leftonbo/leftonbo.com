@@ -78,6 +78,24 @@ export function createPageMetadata(pathname: string, works: readonly Work[]): Pa
     }
   }
 
+  if (match.kind === 'year-review') {
+    const { review } = match
+    return {
+      title: `${review.title}｜${siteProfile.name}`,
+      description: review.description,
+      canonical: canonicalUrl(`/${review.year}/`),
+      ogType: 'article',
+      socialImage: {
+        url: canonicalUrl(review.socialImage.url),
+        alt: review.socialImage.alt,
+        mimeType: 'image/jpeg',
+        width: 1200,
+        height: 630,
+      },
+      ...(review.publishedAt ? { publishedTime: review.publishedAt } : {}),
+    }
+  }
+
   if (match.kind === 'not-found') {
     return {
       title: `ページが見つかりません｜${siteProfile.name}`,

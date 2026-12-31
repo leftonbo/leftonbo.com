@@ -7,6 +7,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { WorkDetailPage } from '../pages/WorkDetailPage'
 import { WorksPage } from '../pages/WorksPage'
+import { YearReviewPage } from '../pages/YearReviewPage'
 import { matchRoute } from './routes'
 
 interface AppProps {
@@ -41,6 +42,7 @@ export function App({ pathname }: AppProps) {
           externalLinks={externalLinks}
         />
       ) : null}
+      {route.kind === 'year-review' ? <YearReviewPage review={route.review} works={works} /> : null}
       {route.kind === 'not-found' ? <NotFoundPage /> : null}
     </SiteShell>
   )

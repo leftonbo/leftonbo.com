@@ -3,6 +3,8 @@ import { getStaticRoutePaths } from './app/routes'
 import { activityAreas, externalLinks, siteProfile } from './content/site'
 import type { Work, WorkLink } from './content/types'
 import { works } from './content/works'
+import { yearReviews } from './content/years'
+import type { YearReview } from './content/years/types'
 
 const SITE_ORIGIN = 'https://leftonbo.com'
 const identityLinkIds = new Set(['tonbo-notion', 'github', 'x', 'vrchat'])
@@ -166,6 +168,21 @@ export function creativeWorkJsonLd(work: Work) {
   }
 }
 
+export function yearReviewJsonLd(review: YearReview) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${SITE_ORIGIN}/${review.year}/#article`,
+    url: `${SITE_ORIGIN}/${review.year}/`,
+    headline: review.title,
+    description: review.description,
+    image: `${SITE_ORIGIN}${review.socialImage.url}`,
+    inLanguage: 'ja',
+    author: { '@id': `${SITE_ORIGIN}/#person` },
+    ...(review.publishedAt ? { datePublished: review.publishedAt } : {}),
+  }
+}
+
 export function canonicalUrl(route: string): string {
   return route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route}`
 }
@@ -234,7 +251,7 @@ function createWorksMarkdown(): string {
 }
 
 function createLlmsText(): string {
-  return `# LefTonbo\n\n> LefTonbo（レフとんぼ）の公式ポータル兼ポートフォリオ。VRChatワールド、アバター／3D、ゲーム、Web、オリジナルキャラクター創作への入口です。\n\nサイト更新日: ${siteProfile.updatedAt}\n\n## Canonical data\n\n- [プロフィールJSON](${SITE_ORIGIN}/data/profile.json)\n- [制作一覧JSON](${SITE_ORIGIN}/data/works.json)\n- [プロフィールMarkdown](${SITE_ORIGIN}/profile.md)\n- [制作一覧Markdown](${SITE_ORIGIN}/works.md)\n\n## Human-readable pages\n\n- [ホーム](${SITE_ORIGIN}/)\n- [制作一覧](${SITE_ORIGIN}/works/)\n- [プロフィールと公式リンク](${SITE_ORIGIN}/profile/)\n`
+  return `# LefTonbo\n\n> LefTonbo（レフとんぼ）の公式ポータル兼ポートフォリオ。VRChatワールド、アバター／3D、ゲーム、Web、オリジナルキャラクター創作への入口です。\n\nサイト更新日: ${siteProfile.updatedAt}\n\n## Canonical data\n\n- [プロフィールJSON](${SITE_ORIGIN}/data/profile.json)\n- [制作一覧JSON](${SITE_ORIGIN}/data/works.json)\n- [プロフィールMarkdown](${SITE_ORIGIN}/profile.md)\n- [制作一覧Markdown](${SITE_ORIGIN}/works.md)\n\n## Human-readable pages\n\n- [ホーム](${SITE_ORIGIN}/)\n- [制作一覧](${SITE_ORIGIN}/works/)\n- [プロフィールと公式リンク](${SITE_ORIGIN}/profile/)\n${yearReviews.map(({ year, title }) => `- [${title}](${SITE_ORIGIN}/${year}/)\n`).join('')}`
 }
 
 function createSitemap(routes: readonly string[]): string {

@@ -12,6 +12,7 @@ import {
   personJsonLd,
   profilePageJsonLd,
   worksCollectionJsonLd,
+  yearReviewJsonLd,
 } from './machine-readable'
 
 interface RenderedPage {
@@ -53,6 +54,14 @@ export function renderPage(route: string): RenderedPage {
       html,
       head,
       jsonLd: [personJsonLd(), profilePageJsonLd()],
+    }
+  }
+
+  if (match.kind === 'year-review') {
+    return {
+      html,
+      head,
+      jsonLd: yearReviewJsonLd(match.review),
     }
   }
 

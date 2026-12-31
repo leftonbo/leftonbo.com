@@ -15,6 +15,7 @@ import './styles/pages/home.css'
 import './styles/pages/work-detail.css'
 import './styles/pages/profile.css'
 import './styles/pages/not-found.css'
+import './styles/pages/year-review.css'
 
 const root = document.querySelector('#root')
 
