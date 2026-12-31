@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { works } from '../content/works'
@@ -33,6 +33,7 @@ describe('YearReviewPage', () => {
     )
 
     await user.click(within(dialog).getByRole('button', { name: '閉じる' }))
-    expect(print).toHaveFocus()
+    // フォーカスは、閉じる動きが終わってから戻る。
+    await waitFor(() => expect(print).toHaveFocus())
   })
 })
