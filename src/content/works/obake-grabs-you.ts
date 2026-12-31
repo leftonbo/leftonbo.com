@@ -16,7 +16,7 @@ export default {
   status: 'recent-public-record',
   role: 'self-produced',
   period: '2026',
-  firstPublishedAt: null,
+  firstPublishedAt: '2026-10-31',
   heroMedia: {
     kind: 'image',
     url: '/images/works/obake-grabs-you/hero.webp',
@@ -36,5 +36,5 @@ export default {
     },
   ],
   verifiedAt: '2026-12-27',
-  factsPending: [{ field: 'first-published-at', note: '初公開日は未確認。' }],
+  factsPending: [],
 } satisfies Work
