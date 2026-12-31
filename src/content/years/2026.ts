@@ -18,7 +18,7 @@ export const yearReview2026 = {
   introduction: [
     '今年VRChatで撮った写真は、約2,600枚。そこから選んで、1月から順番にふりかえります。',
   ],
-  publishedAt: null,
+  publishedAt: '2026-12-31',
   socialImage: {
     url: '/images/og/2026.jpg',
     alt: '「2026年のふりかえり」の題と、年越しの花火、シャルベタワー、TDMアバター集会の写真',
