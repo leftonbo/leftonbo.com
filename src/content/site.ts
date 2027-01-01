@@ -49,7 +49,7 @@ export const siteProfile = {
     { label: 'イラスト', items: ['Clip Studio Paint'] },
     { label: '3Dモデリング', items: ['Blender'] },
   ],
-  updatedAt: '2026-12-31',
+  updatedAt: '2027-01-01',
   sources: [
     {
       label: 'GitHub',
