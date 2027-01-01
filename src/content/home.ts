@@ -23,11 +23,6 @@ export const homeContent = {
       label: 'Obake Grabs You',
       detail: 'おばけが2種類、今度は同じマップに',
     },
-    {
-      slug: 'vket-2026-summer',
-      label: 'Vket 2026 Summer',
-      detail: 'ウィスプを温めて作品を発見',
-    },
   ],
   activities: [
     {
