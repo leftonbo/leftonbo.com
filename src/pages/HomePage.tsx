@@ -89,7 +89,7 @@ export function HomePage({
         <div className="container home-directory">
           <section aria-labelledby="highlights-title">
             <h2 className="section-title" id="highlights-title">
-              2026年の出展と新作
+              最近の出展と新作
             </h2>
             <ul className="home-highlights">
               {homeContent.highlights.map(({ slug, label, detail }) => {

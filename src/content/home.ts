@@ -4,6 +4,11 @@ export const homeContent = {
   introduction: ['2004年ごろからゲームをつくっています。', '最近はVRChatのワールドや3Dモデルも。'],
   highlights: [
     {
+      slug: 'sheep-scream',
+      label: 'めぇざまし',
+      detail: '羊がめぇ〜っと叫ぶブラウザゲーム',
+    },
+    {
       slug: 'vket-2026-winter',
       label: 'Vket 2026 Winter',
       detail: 'くらい広場に自分のブースを出展',
